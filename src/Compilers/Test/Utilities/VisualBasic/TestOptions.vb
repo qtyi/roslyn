@@ -6,6 +6,7 @@ Imports Microsoft.CodeAnalysis.VisualBasic.Syntax.InternalSyntax
 Public Class TestOptions
     Public Shared ReadOnly Script As New VisualBasicParseOptions(kind:=SourceCodeKind.Script)
     Public Shared ReadOnly Regular As New VisualBasicParseOptions(kind:=SourceCodeKind.Regular)
+    Public Shared ReadOnly RegularWithLegacyStrongName As VisualBasicParseOptions = Regular.WithFeature("UseLegacyStrongNameProvider")
 
     Public Shared ReadOnly RegularWithIOperationFeature As VisualBasicParseOptions = Regular.WithIOperationFeature()
 
@@ -54,5 +55,10 @@ Friend Module TestOptionExtensions
     <Extension()>
     Public Function WithIOperationFeature(options As VisualBasicParseOptions) As VisualBasicParseOptions
         Return options.WithFeatures(options.Features.Concat(New KeyValuePair(Of String, String)() {New KeyValuePair(Of String, String)("IOperation", "true")}))
+    End Function
+
+    <Extension()>
+    Public Function WithFeature(options As VisualBasicParseOptions, feature As String, Optional value As String = "true") As VisualBasicParseOptions
+        Return options.WithFeatures(options.Features.Concat(New KeyValuePair(Of String, String)() {New KeyValuePair(Of String, String)(feature, value)}))
     End Function
 End Module

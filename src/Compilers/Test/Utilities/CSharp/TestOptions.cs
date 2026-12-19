@@ -17,6 +17,7 @@ namespace Microsoft.CodeAnalysis.CSharp.Test.Utilities
         public static readonly CSharpParseOptions Regular7 = Regular.WithLanguageVersion(LanguageVersion.CSharp7);
         public static readonly CSharpParseOptions Regular7_1 = Regular.WithLanguageVersion(LanguageVersion.CSharp7_1);
         public static readonly CSharpParseOptions RegularWithDocumentationComments = new CSharpParseOptions(kind: SourceCodeKind.Regular, documentationMode: DocumentationMode.Diagnose);
+        public static readonly CSharpParseOptions RegularWithLegacyStrongName = Regular.WithFeature("UseLegacyStrongNameProvider");
 
         private static readonly SmallDictionary<string, string> s_experimentalFeatures = new SmallDictionary<string, string> { };
         public static readonly CSharpParseOptions ExperimentalParseOptions =
@@ -105,6 +106,22 @@ namespace Microsoft.CodeAnalysis.CSharp.Test.Utilities
         {
             return options.WithFeatures(options.Features.Concat(new[] { new KeyValuePair<string, string>("IOperation", "true") }));
         }
+
+        public static CSharpParseOptions WithFeature(this CSharpParseOptions options, string feature, string value = "true")
+        {
+            return options.WithFeatures(options.Features.Concat(new[] { new KeyValuePair<string, string>(feature, value) }));
+        }
+
+        public static CSharpCompilationOptions WithFriendAccessibleAssemblyPublicKeys(this CSharpCompilationOptions options, string name, ImmutableArray<byte> publicKey)
+        {
+            return options.WithFriendAccessibleAssemblyPublicKeys(ImmutableDictionary<string, ImmutableHashSet<ImmutableArray<byte>>>.Empty.Add(name, ImmutableHashSet<ImmutableArray<byte>>.Empty.Add(publicKey)));
+        }
+
+        public static CSharpCompilationOptions WithFriendAccessibleAssemblyPublicKeys(this CSharpCompilationOptions options, params (string name, ImmutableArray<byte> publicKey)[] identities)
+        {
+            return options.WithFriendAccessibleAssemblyPublicKeys(identities.GroupBy(tuple => tuple.name).ToImmutableDictionary(
+                group => group.Key,
+                group => group.Select(tuple => tuple.publicKey).ToImmutableHashSet()));
+        }
     }
 }
-
