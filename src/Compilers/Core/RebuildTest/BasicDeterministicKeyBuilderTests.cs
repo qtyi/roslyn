@@ -43,6 +43,16 @@ namespace Microsoft.CodeAnalysis.Rebuild.UnitTests
 
         protected override VisualBasicCompilationOptions GetCompilationOptions() => BasicOptions;
 
+        protected override VisualBasicCompilationOptions WithFriendAccessibleAssemblyPublicKeys(params (string, ImmutableArray<byte>)[] identities)
+            => new VisualBasicCompilationOptions(
+                OutputKind.ConsoleApplication,
+                deterministic: true,
+                friendAccessibleAssemblyPublicKeys: identities
+                    .GroupBy(static identity => identity.Item1)
+                    .ToImmutableDictionary(
+                        static group => group.Key,
+                        static group => group.Select(static identity => identity.Item2).ToImmutableHashSet()));
+
         protected override VisualBasicParseOptions GetParseOptions() => VisualBasicParseOptions.Default;
 
         private protected override DeterministicKeyBuilder GetDeterministicKeyBuilder() => VisualBasicDeterministicKeyBuilder.Instance;

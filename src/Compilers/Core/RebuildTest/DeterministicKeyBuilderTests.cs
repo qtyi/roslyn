@@ -279,6 +279,8 @@ namespace Microsoft.CodeAnalysis.Rebuild.UnitTests
 
         protected abstract TCompilationOptions GetCompilationOptions();
 
+        protected abstract TCompilationOptions WithFriendAccessibleAssemblyPublicKeys(params (string, ImmutableArray<byte>)[] identities);
+
         protected abstract TParseOptions GetParseOptions();
 
         private protected abstract DeterministicKeyBuilder GetDeterministicKeyBuilder();
@@ -421,6 +423,89 @@ namespace Microsoft.CodeAnalysis.Rebuild.UnitTests
                 var actual = value["specificDiagnosticOptions"]?.ToString(Formatting.Indented);
                 AssertJsonCore(expected, actual);
             }
+        }
+
+        [Fact]
+        public void CompilationOptionsFriendAccessibleAssemblyPublicKeys_DefaultOmitted()
+        {
+            // The default options JSON (and therefore the deterministic key) must not change for
+            // compilations that do not configure InternalsVisibleFrom.
+            var value = GetCompilationOptionsValue(GetCompilationOptions());
+            Assert.Null(value["friendAccessibleAssemblyPublicKeys"]);
+        }
+
+        [Fact]
+        public void CompilationOptionsFriendAccessibleAssemblyPublicKeys_SerializedInStableOrder()
+        {
+            var options = WithFriendAccessibleAssemblyPublicKeys(
+                ("Other2", ImmutableArray.Create<byte>(0x10)),
+                ("Other", ImmutableArray<byte>.Empty),
+                ("Another", ImmutableArray.Create<byte>(0x02)),
+                ("Other", ImmutableArray.Create<byte>(0x01, 0x00)));
+
+            var value = GetCompilationOptionsValue(options);
+            var actual = value["friendAccessibleAssemblyPublicKeys"]?.ToString(Formatting.Indented);
+            var expected = @"
+{
+  ""Another"": [
+    ""02""
+  ],
+  ""Other"": [
+    """",
+    ""0100""
+  ],
+  ""Other2"": [
+    ""10""
+  ]
+}";
+            AssertJsonCore(expected, actual);
+        }
+
+        [Fact]
+        public void CompilationOptionsFriendAccessibleAssemblyPublicKeys_OnlyFriendConfigurationDiffers()
+        {
+            var defaultOptions = GetCompilationOptions();
+            var withFriend = WithFriendAccessibleAssemblyPublicKeys(("Other", ImmutableArray<byte>.Empty));
+            var withFriendAndKey = WithFriendAccessibleAssemblyPublicKeys(("Other", ImmutableArray.Create<byte>(0x01)));
+            var withOtherFriend = WithFriendAccessibleAssemblyPublicKeys(("Another", ImmutableArray<byte>.Empty));
+
+            var defaultKey = GetKey(defaultOptions);
+            var withFriendKey = GetKey(withFriend);
+            var withFriendAndKeyKey = GetKey(withFriendAndKey);
+            var withOtherFriendKey = GetKey(withOtherFriend);
+
+            Assert.NotEqual(defaultKey, withFriendKey);
+            Assert.NotEqual(defaultKey, withFriendAndKeyKey);
+            Assert.NotEqual(defaultKey, withOtherFriendKey);
+            Assert.NotEqual(withFriendKey, withFriendAndKeyKey);
+            Assert.NotEqual(withFriendKey, withOtherFriendKey);
+
+            string GetKey(TCompilationOptions options)
+                => CreateCompilation(syntaxTrees: Array.Empty<SyntaxTree>(), options: options).GetDeterministicKey();
+        }
+
+        [Fact]
+        public void CompilationOptionsFriendAccessibleAssemblyPublicKeys_OrderIndependent()
+        {
+            var first = WithFriendAccessibleAssemblyPublicKeys(
+                ("Other", ImmutableArray.Create<byte>(0x01, 0x00)),
+                ("Another", ImmutableArray<byte>.Empty),
+                ("Other", ImmutableArray.Create<byte>(0x02)));
+            var second = WithFriendAccessibleAssemblyPublicKeys(
+                ("Other", ImmutableArray.Create<byte>(0x02)),
+                ("Other", ImmutableArray.Create<byte>(0x01, 0x00)),
+                ("Another", ImmutableArray<byte>.Empty));
+
+            var firstKey = GetKey(first);
+            var secondKey = GetKey(second);
+            Assert.Equal(firstKey, secondKey);
+
+            var firstJson = GetCompilationOptionsValue(first)["friendAccessibleAssemblyPublicKeys"]?.ToString(Formatting.Indented);
+            var secondJson = GetCompilationOptionsValue(second)["friendAccessibleAssemblyPublicKeys"]?.ToString(Formatting.Indented);
+            AssertJsonCore(firstJson, secondJson);
+
+            string GetKey(TCompilationOptions options)
+                => CreateCompilation(syntaxTrees: Array.Empty<SyntaxTree>(), options: options).GetDeterministicKey();
         }
 
         [Theory]
