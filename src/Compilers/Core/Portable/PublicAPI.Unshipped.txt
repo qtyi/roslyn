@@ -312,3 +312,13 @@ virtual Microsoft.CodeAnalysis.Operations.OperationVisitor<TArgument, TResult>.V
 virtual Microsoft.CodeAnalysis.Operations.OperationVisitor<TArgument, TResult>.VisitSwitchExpressionArm(Microsoft.CodeAnalysis.Operations.ISwitchExpressionArmOperation operation, TArgument argument) -> TResult
 virtual Microsoft.CodeAnalysis.SyntaxTree.DiagnosticOptions.get -> System.Collections.Immutable.ImmutableDictionary<string, Microsoft.CodeAnalysis.ReportDiagnostic>
 virtual Microsoft.CodeAnalysis.SyntaxTree.WithDiagnosticOptions(System.Collections.Immutable.ImmutableDictionary<string, Microsoft.CodeAnalysis.ReportDiagnostic> options) -> Microsoft.CodeAnalysis.SyntaxTree
+Microsoft.CodeAnalysis.CommandLineArguments.FriendAccessibleAssemblies.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.CommandLineAssemblyIdentity>
+Microsoft.CodeAnalysis.CommandLineAssemblyIdentity
+Microsoft.CodeAnalysis.CommandLineAssemblyIdentity.CommandLineAssemblyIdentity() -> void
+Microsoft.CodeAnalysis.CommandLineAssemblyIdentity.CommandLineAssemblyIdentity(string name, System.Collections.Immutable.ImmutableArray<byte> publicKey) -> void
+Microsoft.CodeAnalysis.CommandLineAssemblyIdentity.Equals(Microsoft.CodeAnalysis.CommandLineAssemblyIdentity other) -> bool
+Microsoft.CodeAnalysis.CommandLineAssemblyIdentity.Name.get -> string
+Microsoft.CodeAnalysis.CommandLineAssemblyIdentity.PublicKey.get -> System.Collections.Immutable.ImmutableArray<byte>
+Microsoft.CodeAnalysis.CompilationOptions.FriendAccessibleAssemblyPublicKeys.get -> System.Collections.Immutable.ImmutableDictionary<string, System.Collections.Immutable.ImmutableHashSet<System.Collections.Immutable.ImmutableArray<byte>>>
+override Microsoft.CodeAnalysis.CommandLineAssemblyIdentity.Equals(object obj) -> bool
+override Microsoft.CodeAnalysis.CommandLineAssemblyIdentity.GetHashCode() -> int

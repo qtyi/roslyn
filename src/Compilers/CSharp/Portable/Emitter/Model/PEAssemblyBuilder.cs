@@ -28,6 +28,7 @@ namespace Microsoft.CodeAnalysis.CSharp.Emit
         private SynthesizedEmbeddedNullableAttributeSymbol _lazyNullableAttribute;
         private SynthesizedEmbeddedNullableContextAttributeSymbol _lazyNullableContextAttribute;
         private SynthesizedEmbeddedNullablePublicOnlyAttributeSymbol _lazyNullablePublicOnlyAttribute;
+        private SynthesizedEmbeddedIgnoresAccessChecksToAttributeSymbol _lazyIgnoresAccessChecksToAttribute;
 
         /// <summary>
         /// The behavior of the C# command-line compiler is as follows:
@@ -86,6 +87,7 @@ namespace Microsoft.CodeAnalysis.CSharp.Emit
             builder.AddIfNotNull(_lazyNullableAttribute);
             builder.AddIfNotNull(_lazyNullableContextAttribute);
             builder.AddIfNotNull(_lazyNullablePublicOnlyAttribute);
+            builder.AddIfNotNull(_lazyIgnoresAccessChecksToAttribute);
 
             return builder.ToImmutableAndFree();
         }
@@ -223,6 +225,19 @@ namespace Microsoft.CodeAnalysis.CSharp.Emit
             return base.SynthesizeNullablePublicOnlyAttribute(arguments);
         }
 
+        internal override SynthesizedAttributeData SynthesizeIgnoresAccessChecksToAttribute(ImmutableArray<TypedConstant> arguments)
+        {
+            if ((object)_lazyIgnoresAccessChecksToAttribute != null)
+            {
+                return new SynthesizedAttributeData(
+                    _lazyIgnoresAccessChecksToAttribute.Constructors[0],
+                    arguments,
+                    ImmutableArray<KeyValuePair<string, TypedConstant>>.Empty);
+            }
+
+            return base.SynthesizeIgnoresAccessChecksToAttribute(arguments);
+        }
+
         protected override SynthesizedAttributeData TrySynthesizeIsReadOnlyAttribute()
         {
             if ((object)_lazyIsReadOnlyAttribute != null)
@@ -265,6 +280,12 @@ namespace Microsoft.CodeAnalysis.CSharp.Emit
         private void CreateEmbeddedAttributesIfNeeded(DiagnosticBag diagnostics)
         {
             EmbeddableAttributes needsAttributes = GetNeedsGeneratedAttributes();
+
+            if (ShouldEmitIgnoresAccessChecksToAttribute() &&
+                Compilation.CheckIfAttributeShouldBeEmbedded(EmbeddableAttributes.IgnoresAccessChecksToAttribute, diagnostics, Location.None))
+            {
+                needsAttributes |= EmbeddableAttributes.IgnoresAccessChecksToAttribute;
+            }
 
             if (needsAttributes == 0)
             {
@@ -320,6 +341,13 @@ namespace Microsoft.CodeAnalysis.CSharp.Emit
                     ref _lazyNullablePublicOnlyAttribute,
                     diagnostics);
             }
+
+            if ((needsAttributes & EmbeddableAttributes.IgnoresAccessChecksToAttribute) != 0)
+            {
+                CreateEmbeddedIgnoresAccessChecksToAttributeIfNeeded(
+                    ref _lazyIgnoresAccessChecksToAttribute,
+                    diagnostics);
+            }
         }
 
         private void CreateEmbeddedAttributeIfNeeded(
@@ -364,6 +392,17 @@ namespace Microsoft.CodeAnalysis.CSharp.Emit
             {
                 AddDiagnosticsForExistingAttribute(AttributeDescription.NullablePublicOnlyAttribute, diagnostics);
                 symbol = new SynthesizedEmbeddedNullablePublicOnlyAttributeSymbol(_sourceAssembly.DeclaringCompilation, diagnostics);
+            }
+        }
+
+        private void CreateEmbeddedIgnoresAccessChecksToAttributeIfNeeded(
+            ref SynthesizedEmbeddedIgnoresAccessChecksToAttributeSymbol symbol,
+            DiagnosticBag diagnostics)
+        {
+            if (symbol is null)
+            {
+                AddDiagnosticsForExistingAttribute(AttributeDescription.IgnoresAccessChecksToAttribute, diagnostics);
+                symbol = new SynthesizedEmbeddedIgnoresAccessChecksToAttributeSymbol(_sourceAssembly.DeclaringCompilation, diagnostics);
             }
         }
 

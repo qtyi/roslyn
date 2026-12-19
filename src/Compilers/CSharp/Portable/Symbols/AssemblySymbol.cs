@@ -430,6 +430,17 @@ namespace Microsoft.CodeAnalysis.CSharp.Symbols
         internal abstract void SetLinkedReferencedAssemblies(ImmutableArray<AssemblySymbol> assemblies);
 
         internal abstract IEnumerable<ImmutableArray<byte>> GetInternalsVisibleToPublicKeys(string simpleName);
+
+        IEnumerable<ImmutableArray<byte>> IAssemblySymbolInternal.GetFriendAccessibleAssemblyPublicKeys(string simpleName)
+            => GetFriendAccessibleAssemblyPublicKeys(simpleName);
+
+        internal abstract IEnumerable<ImmutableArray<byte>> GetFriendAccessibleAssemblyPublicKeys(string simpleName);
+
+        IEnumerable<string> IAssemblySymbolInternal.GetFriendAccessibleAssemblyNames()
+            => GetFriendAccessibleAssemblyNames();
+
+        internal abstract IEnumerable<string> GetFriendAccessibleAssemblyNames();
+
         internal abstract bool AreInternalsVisibleToThisAssembly(AssemblySymbol other);
 
         /// <summary>
@@ -934,10 +945,18 @@ namespace Microsoft.CodeAnalysis.CSharp.Symbols
                 return true;
             }
 
+            // Avoid using the identity to obtain the public key if possible to avoid the allocations associated
+            // with identity creation.
+            var assemblyWantingAccessAssemblySymbol = assemblyWantingAccess as AssemblySymbol;
+            ImmutableArray<byte> publicKey = assemblyWantingAccessAssemblySymbol != null
+                ? assemblyWantingAccessAssemblySymbol.PublicKey.NullToEmpty()
+                : assemblyWantingAccess.Identity.PublicKey;
+
+            // NOTE: Check if any [InternalsVisibleTo] attribute in this assembly matches wantingAssembly.
             var myKeys = GetInternalsVisibleToPublicKeys(assemblyWantingAccess.Name);
 
-            // We have an easy out here. Suppose the assembly wanting access is 
-            // being compiled as a module. You can only strong-name an assembly. So we are going to optimistically 
+            // We have an easy out here. Suppose the assembly wanting access is
+            // being compiled as a module. You can only strong-name an assembly. So we are going to optimistically
             // assume that it is going to be compiled into an assembly with a matching strong name, if necessary.
             if (myKeys.Any() && assemblyWantingAccess.IsNetModule())
             {
@@ -946,11 +965,32 @@ namespace Microsoft.CodeAnalysis.CSharp.Symbols
 
             foreach (var key in myKeys)
             {
-                IVTConclusion conclusion = this.Identity.PerformIVTCheck(assemblyWantingAccess.Identity.PublicKey, key);
+                IVTConclusion conclusion = this.Identity.PerformIVTCheck(publicKey, key);
                 Debug.Assert(conclusion != IVTConclusion.NoRelationshipClaimed);
                 if (conclusion == IVTConclusion.Match || conclusion == IVTConclusion.OneSignedOneNot)
                 {
                     return true;
+                }
+            }
+
+            // NOTE: Check if any friend accessible assembly, if wantingAssembly is a source assembly, matches this assembly.
+            if (assemblyWantingAccessAssemblySymbol != null)
+            {
+                var keys = assemblyWantingAccessAssemblySymbol.GetFriendAccessibleAssemblyPublicKeys(this.Name);
+
+                if (keys.Any())
+                {
+                    AssemblyIdentity identity = this.Identity;
+
+                    foreach (var key in keys)
+                    {
+                        IVTConclusion conclusion = identity.PerformIVFCheck(publicKey, key);
+                        Debug.Assert(conclusion != IVTConclusion.NoRelationshipClaimed);
+                        if (conclusion == IVTConclusion.Match || conclusion == IVTConclusion.OneSignedOneNot)
+                        {
+                            return true;
+                        }
+                    }
                 }
             }
 
