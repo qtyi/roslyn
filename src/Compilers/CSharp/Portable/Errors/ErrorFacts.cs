@@ -820,6 +820,7 @@ namespace Microsoft.CodeAnalysis.CSharp
                 case ErrorCode.WRN_PatternNotPublicOrNotInstance:
                 case ErrorCode.WRN_PatternBadSignature:
                 case ErrorCode.ERR_FriendRefNotEqualToThis:
+                case ErrorCode.ERR_FriendRefNotEqualToOrigin:
                 case ErrorCode.WRN_SequentialOnPartialClass:
                 case ErrorCode.ERR_BadConstType:
                 case ErrorCode.ERR_NoNewTyvar:
