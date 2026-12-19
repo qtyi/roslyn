@@ -470,6 +470,17 @@ namespace Microsoft.CodeAnalysis.CSharp.Symbols
         internal abstract void SetLinkedReferencedAssemblies(ImmutableArray<AssemblySymbol> assemblies);
 
         internal abstract IEnumerable<ImmutableArray<byte>> GetInternalsVisibleToPublicKeys(string simpleName);
+
+        IEnumerable<ImmutableArray<byte>> IAssemblySymbolInternal.GetFriendAccessibleAssemblyPublicKeys(string simpleName)
+            => GetFriendAccessibleAssemblyPublicKeys(simpleName);
+
+        internal abstract IEnumerable<ImmutableArray<byte>> GetFriendAccessibleAssemblyPublicKeys(string simpleName);
+
+        IEnumerable<string> IAssemblySymbolInternal.GetFriendAccessibleAssemblyNames()
+            => GetFriendAccessibleAssemblyNames();
+
+        internal abstract IEnumerable<string> GetFriendAccessibleAssemblyNames();
+
         internal abstract bool AreInternalsVisibleToThisAssembly(AssemblySymbol other);
 
         /// <summary>
