@@ -422,6 +422,17 @@ namespace Microsoft.CodeAnalysis.CSharp.Symbols
         internal abstract void SetLinkedReferencedAssemblies(ImmutableArray<AssemblySymbol> assemblies);
 
         internal abstract IEnumerable<ImmutableArray<byte>> GetInternalsVisibleToPublicKeys(string simpleName);
+
+        IEnumerable<ImmutableArray<byte>> IAssemblySymbolInternal.GetFriendAccessibleAssemblyPublicKeys(string simpleName)
+            => GetFriendAccessibleAssemblyPublicKeys(simpleName);
+
+        internal abstract IEnumerable<ImmutableArray<byte>> GetFriendAccessibleAssemblyPublicKeys(string simpleName);
+
+        IEnumerable<string> IAssemblySymbolInternal.GetFriendAccessibleAssemblyNames()
+            => GetFriendAccessibleAssemblyNames();
+
+        internal abstract IEnumerable<string> GetFriendAccessibleAssemblyNames();
+
         internal abstract bool AreInternalsVisibleToThisAssembly(AssemblySymbol other);
 
         /// <summary>
@@ -879,7 +890,7 @@ namespace Microsoft.CodeAnalysis.CSharp.Symbols
             return CorLibrary.GetDeclaredSpecialTypeMember(member);
         }
 
-        protected enum IVTConclusion
+        internal enum IVTConclusion
         {
             // This indicates that friend access should be granted.
 
@@ -900,7 +911,13 @@ namespace Microsoft.CodeAnalysis.CSharp.Symbols
             // friend access to a strong-named assembly, and either this assembly is weak-named, or
             // it is strong-named and the names don't match.
 
-            PublicKeyDoesntMatch,
+            WantingPublicKeyDoesntMatch,
+
+            // This indicates that friend access should not be granted because this assembly wants to be
+            // granted friend access by the other assembly, and either the other assembly is weak-named, or
+            // it is strong-named and the names don't match.
+
+            GrantingPublicKeyDoesntMatch,
 
             // This indicates that friend access should not be granted because the other assembly 
             // does not name this assembly as a friend in any way whatsoever.
@@ -988,7 +1005,7 @@ namespace Microsoft.CodeAnalysis.CSharp.Symbols
             // Cases 2, 3, 7 and 8:
             if (q2 && !q4)
             {
-                return IVTConclusion.PublicKeyDoesntMatch;
+                return IVTConclusion.WantingPublicKeyDoesntMatch;
             }
 
             // Cases 6 and 9:
@@ -998,6 +1015,57 @@ namespace Microsoft.CodeAnalysis.CSharp.Symbols
             }
 
             // Cases 1, 4, 5 and 10:
+            return IVTConclusion.Match;
+        }
+
+        protected IVTConclusion PerformIVFCheck(ImmutableArray<byte> key, AssemblyIdentity otherIdentity)
+        {
+            // This is the IVF counterpart of PerformIVTCheck. "this" is the assembly wanting access
+            // (WantingAssembly) and otherIdentity is the assembly granting access (GrantingAssembly).
+            // WantingAssembly has named GrantingAssembly via /friendaccessto, using the public key in key.
+            //
+            // Whether we allow WantingAssembly to see internals of GrantingAssembly depends on these four factors:
+            //
+            // q1) Is GrantingAssembly strong-named?
+            // q2) Did WantingAssembly name GrantingAssembly as a friend via a strong name?
+            // q3) Is WantingAssembly strong-named?
+            // q4) Does WantingAssembly give a strong-name for GrantingAssembly that matches our strong name?
+            //
+            // case q1  q2  q3  q4  Result                 Explanation
+            // 1    YES YES YES YES SUCCESS          WantingAssembly has named this strong-named GrantingAssembly as a friend.
+            // 2    YES YES YES NO  NO MATCH         WantingAssembly has named a different strong-named GrantingAssembly as a friend.
+            // 3    YES YES NO  YES SUCCESS          WantingAssembly has named this strong-named GrantingAssembly as a friend.
+            // 4    YES YES NO  NO  NO MATCH         WantingAssembly has named a different strong-named GrantingAssembly as a friend.
+            // 5    YES NO  YES NO  SUCCESS          WantingAssembly has improperly (*) named any GrantingAssembly as its friend. But we honor its offer of friendship.
+            // 6    YES NO  NO  NO  SUCCESS          WantingAssembly has improperly (*) named any GrantingAssembly as its friend. But we honor its offer of friendship.
+            // 7    NO  YES YES NO  NO MATCH         WantingAssembly has named a strong-named GrantingAssembly as a friend, but this GrantingAssembly is weak-named.
+            // 8    NO  YES NO  NO  NO MATCH         WantingAssembly has named a strong-named GrantingAssembly as a friend, but this GrantingAssembly is weak-named.
+            // 9    NO  NO  YES NO  SUCCESS, BAD REF WantingAssembly has named any GrantingAssembly as a friend, but WantingAssembly should not be referring to a weak-named GrantingAssembly.
+            // 10   NO  NO  NO  NO  SUCCESS          WantingAssembly has named any GrantingAssembly as its friend.
+            //
+            // (*) GrantingAssembly was not built with a Roslyn compiler, which would have prevented this.
+            //
+            // This method never returns NoRelationshipClaimed because if control got here, then we know that
+            // WantingAssembly named GrantingAssembly as a friend somehow.
+
+            bool q1 = otherIdentity.IsStrongName;
+            bool q2 = !key.IsDefaultOrEmpty;
+            bool q3 = !this.PublicKey.IsDefaultOrEmpty;
+            bool q4 = (q1 & q2) && ByteSequenceComparer.Equals(key, otherIdentity.PublicKey);
+
+            // Cases 2, 4, 7 and 8:
+            if (q2 && !q4)
+            {
+                return IVTConclusion.GrantingPublicKeyDoesntMatch;
+            }
+
+            // Cases 9:
+            if (!q1 && q3)
+            {
+                return IVTConclusion.OneSignedOneNot;
+            }
+
+            // Cases 1, 3, 5, 6 and 10:
             return IVTConclusion.Match;
         }
 
@@ -1044,10 +1112,23 @@ namespace Microsoft.CodeAnalysis.CSharp.Symbols
                 return false;
             }
 
+            // NOTE: Check if any [InternalsVisibleTo] attribute in this assembly matches wantingAssembly.
             var myKeys = GetInternalsVisibleToPublicKeys(assembly.Identity.Name);
             foreach (var key in myKeys)
             {
                 IVTConclusion conclusion = assembly.PerformIVTCheck(key, this.Identity);
+                Debug.Assert(conclusion != IVTConclusion.NoRelationshipClaimed);
+                if (conclusion == IVTConclusion.Match || conclusion == IVTConclusion.OneSignedOneNot)
+                {
+                    return true;
+                }
+            }
+
+            // NOTE: Check if any friend accessible assembly, if wantingAssembly is a source assembly, matches this assembly.
+            var friendKeys = assembly.GetFriendAccessibleAssemblyPublicKeys(this.Name);
+            foreach (var key in friendKeys)
+            {
+                IVTConclusion conclusion = assembly.PerformIVFCheck(key, this.Identity);
                 Debug.Assert(conclusion != IVTConclusion.NoRelationshipClaimed);
                 if (conclusion == IVTConclusion.Match || conclusion == IVTConclusion.OneSignedOneNot)
                 {

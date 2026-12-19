@@ -142,6 +142,22 @@ Namespace Microsoft.CodeAnalysis.VisualBasic.Symbols
                 End If
             Next
 
+            ' NOTE: Check if any friend accessible assembly matches potentialGiverOfAccess.
+            If result = IVTConclusion.NoRelationshipClaimed OrElse result = IVTConclusion.WantingPublicKeyDoesntMatch Then
+                ' returns an empty list if there was no IVF attribute at all for the given name
+                ' A name w/o a key is represented by a list with an entry that is empty
+                Dim friendKeys As IEnumerable(Of ImmutableArray(Of Byte)) = Me.GetFriendAccessibleAssemblyPublicKeys(potentialGiverOfAccess.Name)
+
+                For Each key In friendKeys
+                    result = PerformIVFCheck(key, potentialGiverOfAccess.Identity)
+                    Debug.Assert(result <> IVTConclusion.NoRelationshipClaimed)
+
+                    If result = IVTConclusion.Match Then
+                        Exit For
+                    End If
+                Next
+            End If
+
             AssembliesToWhichInternalAccessHasBeenDetermined.TryAdd(potentialGiverOfAccess, result)
             Return result
         End Function
