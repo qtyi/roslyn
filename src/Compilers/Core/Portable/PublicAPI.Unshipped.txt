@@ -2,3 +2,13 @@ Microsoft.CodeAnalysis.Emit.EmitDifferenceOptions.MethodImplEntriesSupported.get
 Microsoft.CodeAnalysis.Emit.EmitDifferenceOptions.MethodImplEntriesSupported.init -> void
 Microsoft.CodeAnalysis.IMethodSymbol.ReduceExtensionMember(Microsoft.CodeAnalysis.ITypeSymbol! receiverType) -> Microsoft.CodeAnalysis.IMethodSymbol?
 Microsoft.CodeAnalysis.IPropertySymbol.ReduceExtensionMember(Microsoft.CodeAnalysis.ITypeSymbol! receiverType) -> Microsoft.CodeAnalysis.IPropertySymbol?
+Microsoft.CodeAnalysis.CommandLineArguments.FriendAccessibleAssemblies.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.CommandLineAssemblyIdentity>
+Microsoft.CodeAnalysis.CommandLineAssemblyIdentity
+Microsoft.CodeAnalysis.CommandLineAssemblyIdentity.CommandLineAssemblyIdentity() -> void
+Microsoft.CodeAnalysis.CommandLineAssemblyIdentity.CommandLineAssemblyIdentity(string! name, System.Collections.Immutable.ImmutableArray<byte> publicKey) -> void
+Microsoft.CodeAnalysis.CommandLineAssemblyIdentity.Equals(Microsoft.CodeAnalysis.CommandLineAssemblyIdentity other) -> bool
+Microsoft.CodeAnalysis.CommandLineAssemblyIdentity.Name.get -> string!
+Microsoft.CodeAnalysis.CommandLineAssemblyIdentity.PublicKey.get -> System.Collections.Immutable.ImmutableArray<byte>
+Microsoft.CodeAnalysis.CompilationOptions.FriendAccessibleAssemblyPublicKeys.get -> System.Collections.Immutable.ImmutableDictionary<string!, System.Collections.Immutable.ImmutableHashSet<System.Collections.Immutable.ImmutableArray<byte>>!>!
+override Microsoft.CodeAnalysis.CommandLineAssemblyIdentity.Equals(object? obj) -> bool
+override Microsoft.CodeAnalysis.CommandLineAssemblyIdentity.GetHashCode() -> int
