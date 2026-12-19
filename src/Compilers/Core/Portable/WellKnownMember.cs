@@ -419,6 +419,8 @@ namespace Microsoft.CodeAnalysis
 
         System_Runtime_CompilerServices_ReferenceAssemblyAttribute__ctor,
 
+        System_Runtime_CompilerServices_IgnoresAccessChecksToAttribute__ctor,
+
         Count
     }
 }

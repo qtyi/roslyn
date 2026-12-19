@@ -1,4 +1,4 @@
-﻿// Copyright (c) Microsoft.  All Rights Reserved.  Licensed under the Apache License, Version 2.0.  See License.txt in the project root for license information.
+// Copyright (c) Microsoft.  All Rights Reserved.  Licensed under the Apache License, Version 2.0.  See License.txt in the project root for license information.
 
 using System;
 using System.Collections.Generic;
@@ -254,8 +254,9 @@ public class C
             using (var output = new MemoryStream())
             using (var metadataOutput = new MemoryStream())
             {
-                // Previously, this would crash when trying to get the entry point for the ref assembly
-                // (but the Main method is not emitted in the ref assembly...)
+                // Previously, this would crash when trying to get the entry point for the ref assembly.
+                // The internal Main method is emitted into the ref assembly because internal members are
+                // preserved there to support InternalsVisibleFrom consumers, but it is not an entry point.
                 EmitResult emitResult = comp.Emit(output, metadataPEStream: metadataOutput,
                     options: new EmitOptions(includePrivateMembers: false));
                 Assert.True(emitResult.Success);
@@ -266,7 +267,7 @@ public class C
                 VerifyMvid(output, hasMvidSection: false);
 
                 VerifyEntryPoint(metadataOutput, expectZero: true);
-                VerifyMethods(metadataOutput, "C", new[] { "C..ctor()" });
+                VerifyMethods(metadataOutput, "C", new[] { "void C.Main()", "C..ctor()" });
                 VerifyMvid(metadataOutput, hasMvidSection: true);
             }
 
@@ -586,16 +587,16 @@ public class C
         [InlineData("public int M() { return 1; }", "public int M() { return 2; }", Match.BothMetadataAndRefOut)]
         [InlineData("public int M() { return 1; }", "public int M() { error(); }", Match.BothMetadataAndRefOut)]
         [InlineData("private void M() { }", "", Match.RefOut)]
-        [InlineData("internal void M() { }", "", Match.RefOut)]
+        [InlineData("internal void M() { return; }", "internal void M() { error(); }", Match.BothMetadataAndRefOut)]
         [InlineData("private void M() { dynamic x = 1; }", "", Match.RefOut)] // no reference added from method bodies
         [InlineData(@"private void M() { var x = new { id = 1 }; }", "", Match.RefOut)]
         [InlineData("private int P { get { Error(); } set { Error(); } }", "", Match.RefOut)] // errors in methods bodies don't matter
         [InlineData("public int P { get; set; }", "", Match.Different)]
         [InlineData("protected int P { get; set; }", "", Match.Different)]
         [InlineData("private int P { get; set; }", "", Match.RefOut)] // private auto-property and underlying field are removed
-        [InlineData("internal int P { get; set; }", "", Match.RefOut)]
+        [InlineData("internal int P { get; set; }", "", Match.Different)]
         [InlineData("private event Action E { add { Error(); } remove { Error(); } }", "", Match.RefOut)]
-        [InlineData("internal event Action E { add { Error(); } remove { Error(); } }", "", Match.RefOut)]
+        [InlineData("internal event Action E { add { Error(); } remove { Error(); } }", "", Match.Different)]
         [InlineData("private class C2 { }", "", Match.Different)] // all types are included
         [InlineData("private struct S { }", "", Match.Different)]
         [InlineData("public struct S { private int i; }", "public struct S { }", Match.Different)]
@@ -1617,8 +1618,11 @@ public class PublicClass
 
             AssertEx.Equal(
                 new[] { "void PublicClass.PublicMethod()", "void PublicClass.ProtectedMethod()",
+                    "void PublicClass.InternalMethod()",
                     "void PublicClass.PublicEvent.add", "void PublicClass.PublicEvent.remove",
-                    "PublicClass..ctor()", "event System.Action PublicClass.PublicEvent"},
+                    "void PublicClass.InternalEvent.add", "void PublicClass.InternalEvent.remove",
+                    "PublicClass..ctor()", "event System.Action PublicClass.PublicEvent",
+                    "event System.Action PublicClass.InternalEvent" },
                 compWithRef.GetMember<NamedTypeSymbol>("PublicClass").GetMembers().Select(m => m.ToTestDisplayString()));
 
             AssertEx.Equal(
@@ -1656,7 +1660,9 @@ internal struct InternalStruct
                 compWithRef.SourceModule.GetReferencedAssemblySymbols().Last().GlobalNamespace.GetMembers().Select(m => m.ToDisplayString()));
 
             AssertEx.Equal(
-                new[] { "System.Int32 InternalStruct.<P>k__BackingField", "InternalStruct..ctor()" },
+                new[] { "System.Int32 InternalStruct.<P>k__BackingField", "InternalStruct..ctor()",
+                    "System.Int32 InternalStruct.P.get", "void InternalStruct.P.set",
+                    "System.Int32 InternalStruct.P { get; set; }" },
                 compWithRef.GetMember<NamedTypeSymbol>("InternalStruct").GetMembers().Select(m => m.ToTestDisplayString()));
         }
 
