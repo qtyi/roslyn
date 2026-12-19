@@ -17,5 +17,6 @@ namespace Microsoft.CodeAnalysis.CSharp
         NullablePublicOnlyAttribute = 0x20,
         NativeIntegerAttribute = 0x40,
         LifetimeAnnotationAttribute = 0x80,
+        IgnoresAccessChecksToAttribute = 0x100,
     }
 }
