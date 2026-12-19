@@ -383,6 +383,7 @@ namespace Microsoft.CodeAnalysis
         System_ReadOnlyMemory_T,
         System_Runtime_CompilerServices_UnionAttribute,
         System_Runtime_CompilerServices_IUnion,
+        System_Runtime_CompilerServices_IgnoresAccessChecksToAttribute,
 
         NextAvailable,
         // Remember to update MissingSpecialMember.AllWellKnownTypes and WellKnownTypeValidationTests.AllWellKnownTypes tests when making changes here
@@ -756,6 +757,7 @@ namespace Microsoft.CodeAnalysis
             "System.ReadOnlyMemory`1",
             "System.Runtime.CompilerServices.UnionAttribute",
             "System.Runtime.CompilerServices.IUnion",
+            "System.Runtime.CompilerServices.IgnoresAccessChecksToAttribute",
         };
 
         private static readonly Dictionary<string, WellKnownType> s_nameToTypeIdMap = new Dictionary<string, WellKnownType>((int)Count);
