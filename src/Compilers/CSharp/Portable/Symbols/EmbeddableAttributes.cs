@@ -23,5 +23,6 @@ namespace Microsoft.CodeAnalysis.CSharp
         ExtensionMarkerAttribute = 0x800,
         MemorySafetyRulesAttribute = 0x1000,
         RequiresUnsafeAttribute = 0x2000,
+        IgnoresAccessChecksToAttribute = 0x4000,
     }
 }

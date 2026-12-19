@@ -734,6 +734,7 @@ namespace Microsoft.CodeAnalysis
         System_ReadOnlyMemory_T__Slice_Int,
 
         System_Runtime_CompilerServices_UnionAttribute__ctor,
+        System_Runtime_CompilerServices_IgnoresAccessChecksToAttribute__ctor,
 
         Count,
 

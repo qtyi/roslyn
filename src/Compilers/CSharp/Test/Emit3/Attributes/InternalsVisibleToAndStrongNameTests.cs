@@ -57,6 +57,7 @@ namespace Microsoft.CodeAnalysis.CSharp.UnitTests
         private static readonly string s_keyPairFile = SigningTestHelpers.KeyPairFile;
         private static readonly string s_publicKeyFile = SigningTestHelpers.PublicKeyFile;
         private static readonly ImmutableArray<byte> s_publicKey = SigningTestHelpers.PublicKey;
+        private static readonly ImmutableArray<byte> s_publicKey2 = SigningTestHelpers.PublicKey2;
         private static readonly StrongNameProvider s_providerNoSigningTempPath = new DesktopStrongNameProvider(
             ImmutableArray<string>.Empty,
             new VirtualizedStrongNameFileSystem(tempPath: null));
