@@ -867,10 +867,15 @@ Namespace Microsoft.CodeAnalysis.VisualBasic.Symbols
 
                     Debug.Assert(conclusion <> IVTConclusion.NoRelationshipClaimed)
 
-                    If conclusion = IVTConclusion.PublicKeyDoesntMatch Then
+                    If conclusion = IVTConclusion.WantingPublicKeyDoesntMatch Then
                         bag.Add(New VBDiagnostic(ErrorFactory.ErrorInfo(ERRID.ERR_FriendRefNotEqualToThis,
                                                                       otherAssembly.Identity,
                                                                         Me.Identity),
+                                                                  NoLocation.Singleton))
+                    ElseIf conclusion = IVTConclusion.GrantingPublicKeyDoesntMatch Then
+                        bag.Add(New VBDiagnostic(ErrorFactory.ErrorInfo(ERRID.ERR_FriendRefNotEqualToOrigin,
+                                                                        Me.Identity,
+                                                                      otherAssembly.Identity),
                                                                   NoLocation.Singleton))
                     ElseIf conclusion = IVTConclusion.OneSignedOneNot Then
                         bag.Add(New VBDiagnostic(ErrorFactory.ErrorInfo(ERRID.ERR_FriendRefSigningMismatch,
@@ -885,7 +890,7 @@ Namespace Microsoft.CodeAnalysis.VisualBasic.Symbols
         Friend Overrides Function GetInternalsVisibleToPublicKeys(simpleName As String) As IEnumerable(Of ImmutableArray(Of Byte))
 
             'EDMAURER assume that if EnsureAttributesAreBound() returns, then the internals visible to map has been populated.
-            'Do not optimize by checking if m_lazyInternalsVisibleToMap is Nothing. It may be non-null yet still
+            'Do not optimize by checking if _lazyInternalsVisibleToMap is Nothing. It may be non-null yet still
             'incomplete because another thread is in the process of building it.
             EnsureAttributesAreBound()
 
@@ -1207,6 +1212,7 @@ Namespace Microsoft.CodeAnalysis.VisualBasic.Symbols
                 End If
 
                 ValidateIVTPublicKeys(diagnostics)
+                'diagnostics that result from IVT and IVF checks performed while in the process of computing the public key.
                 CheckOptimisticIVTAccessGrants(diagnostics)
 
                 DetectAttributeAndOptionConflicts(diagnostics)
@@ -1424,6 +1430,16 @@ Namespace Microsoft.CodeAnalysis.VisualBasic.Symbols
         End Property
 
         ''' <summary>
+        ''' True if this assembly can access internals of other assemblies because it declares
+        ''' <c>InternalsVisibleFrom</c> (/friendaccessto).
+        ''' </summary>
+        Public ReadOnly Property ImportsInternals As Boolean
+            Get
+                Return _compilation.Options.FriendAccessibleAssemblyPublicKeys.Count > 0
+            End Get
+        End Property
+
+        ''' <summary>
         ''' We may synthesize some well-known attributes for this assembly symbol.  However, at synthesis time, it is
         ''' too late to report diagnostics or cancel the emit.  Instead, we check for use site errors on the types and members
         ''' we know we'll need at synthesis time.
@@ -1573,6 +1589,24 @@ Namespace Microsoft.CodeAnalysis.VisualBasic.Symbols
                 End If
             End If
 
+            ' Synthesize IgnoresAccessChecksToAttribute only if all the following requirements are met
+            ' (a) We are not building a netmodule.
+            ' (b) This assembly imports internals from other assembly.
+
+            If Not isBuildingNetModule AndAlso moduleBuilder.ShouldEmitIgnoresAccessChecksToAttribute() Then
+                ' Sort the assemblies and public keys so that the emitted attributes are deterministic.
+                For Each pair In _compilation.Options.FriendAccessibleAssemblyPublicKeys.OrderBy(Function(p) p.Key, StringComparer.Ordinal)
+                    Dim name As String = pair.Key
+                    For Each key In pair.Value.OrderBy(Function(k) If(k.IsDefaultOrEmpty, String.Empty, AssemblyIdentity.PublicKeyToString(k)), StringComparer.Ordinal)
+                        Dim keyName = If(key.IsDefaultOrEmpty, name, name + ", PublicKey=" + AssemblyIdentity.PublicKeyToString(key))
+                        Dim assemblyName = New TypedConstant(_compilation.GetSpecialType(SpecialType.System_String), TypedConstantKind.Primitive, keyName)
+                        AddSynthesizedAttribute(attributes, DeclaringCompilation.TrySynthesizeAttribute(
+                            WellKnownMember.System_Runtime_CompilerServices_IgnoresAccessChecksToAttribute__ctor,
+                            ImmutableArray.Create(assemblyName)))
+                    Next
+                Next
+            End If
+
             If _compilation.Options.OutputKind = OutputKind.NetModule Then
                 ' If the attribute is applied in source, do not add synthetic one.
                 ' If its value is different from the supplied through options, an error should have been reported by now.
@@ -1603,6 +1637,19 @@ Namespace Microsoft.CodeAnalysis.VisualBasic.Symbols
             End Get
         End Property
 
+        Friend Overrides Function GetFriendAccessibleAssemblyPublicKeys(simpleName As String) As IEnumerable(Of ImmutableArray(Of Byte))
+            Dim result As ImmutableHashSet(Of ImmutableArray(Of Byte)) = Nothing
+            If _compilation.Options.FriendAccessibleAssemblyPublicKeys.TryGetValue(simpleName, result) Then
+                Return result
+            End If
+
+            Return SpecializedCollections.EmptyEnumerable(Of ImmutableArray(Of Byte))()
+        End Function
+
+        Friend Overrides Function GetFriendAccessibleAssemblyNames() As IEnumerable(Of String)
+            Return _compilation.Options.FriendAccessibleAssemblyPublicKeys.Keys
+        End Function
+
         Friend Overrides Function AreInternalsVisibleToThisAssembly(potentialGiverOfAccess As AssemblySymbol) As Boolean
             ' Ensure that optimistic IVT access is only granted to requests that originated on the thread
             ' that is trying to compute the assembly identity. This gives us deterministic behavior when
@@ -1614,6 +1661,13 @@ Namespace Microsoft.CodeAnalysis.VisualBasic.Symbols
                 If assemblyWhoseKeysAreBeingComputed IsNot Nothing Then
                     Debug.Assert(assemblyWhoseKeysAreBeingComputed Is Me)
                     If Not potentialGiverOfAccess.GetInternalsVisibleToPublicKeys(Me.Name).IsEmpty() Then
+                        If _optimisticallyGrantedInternalsAccess Is Nothing Then
+                            Interlocked.CompareExchange(_optimisticallyGrantedInternalsAccess, New ConcurrentDictionary(Of AssemblySymbol, Boolean), Nothing)
+                        End If
+
+                        _optimisticallyGrantedInternalsAccess.TryAdd(potentialGiverOfAccess, True)
+                        Return True
+                    ElseIf Not Me.GetFriendAccessibleAssemblyPublicKeys(potentialGiverOfAccess.Name).IsEmpty() Then
                         If _optimisticallyGrantedInternalsAccess Is Nothing Then
                             Interlocked.CompareExchange(_optimisticallyGrantedInternalsAccess, New ConcurrentDictionary(Of AssemblySymbol, Boolean), Nothing)
                         End If
