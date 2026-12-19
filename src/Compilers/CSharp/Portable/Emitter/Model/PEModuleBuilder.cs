@@ -1467,6 +1467,16 @@ namespace Microsoft.CodeAnalysis.CSharp.Emit
             return Compilation.TrySynthesizeAttribute(WellKnownMember.System_Runtime_CompilerServices_IsByRefLikeAttribute__ctor);
         }
 
+        internal bool ShouldEmitIgnoresAccessChecksToAttribute()
+        {
+            return Compilation.SourceAssembly.ImportsInternals;
+        }
+
+        internal virtual SynthesizedAttributeData SynthesizeIgnoresAccessChecksToAttribute(ImmutableArray<TypedConstant> arguments)
+        {
+            return Compilation.TrySynthesizeAttribute(WellKnownMember.System_Runtime_CompilerServices_IgnoresAccessChecksToAttribute__ctor, arguments);
+        }
+
         internal void EnsureIsReadOnlyAttributeExists()
         {
             if (_needsGeneratedIsReadOnlyAttribute_Value || Compilation.NeedsGeneratedIsReadOnlyAttribute)
