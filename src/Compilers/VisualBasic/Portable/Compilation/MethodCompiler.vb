@@ -353,6 +353,16 @@ Namespace Microsoft.CodeAnalysis.VisualBasic
             Dim manager = _compilation.EmbeddedSymbolManager
             Dim processedSymbols As New ConcurrentSet(Of Symbol)(ReferenceEqualityComparer.Instance)
 
+            ' The IgnoresAccessChecksToAttribute assembly attribute is synthesized during emit, which
+            ' happens after the embedded symbols collection is sealed. Mark its embedded type as
+            ' referenced now so that the type and its constructor are emitted.
+            If _compilation.ShouldEmbedIgnoresAccessToAttribute() Then
+                Dim attributeType = _compilation.GetWellKnownType(WellKnownType.System_Runtime_CompilerServices_IgnoresAccessChecksToAttribute)
+                If Not attributeType.IsErrorType() Then
+                    manager.MarkSymbolAsReferenced(attributeType)
+                End If
+            End If
+
             Dim methodOrdinal = 0
 
             Dim builder = ArrayBuilder(Of Symbol).GetInstance
