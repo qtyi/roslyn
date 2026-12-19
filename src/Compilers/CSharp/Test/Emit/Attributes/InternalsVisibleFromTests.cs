@@ -456,7 +456,7 @@ public class A
                 assemblyName: "John",
                 parseOptions: parseOptions);
 
-            Assert.True(other.Assembly.GivesAccessTo(requestor.Assembly));
+            Assert.True(((IAssemblySymbol)other.Assembly).GivesAccessTo(requestor.Assembly));
             Assert.Empty(requestor.GetDiagnostics());
         }
 
@@ -487,7 +487,7 @@ public class A
                 assemblyName: "John",
                 parseOptions: parseOptions);
 
-            Assert.False(other.Assembly.GivesAccessTo(requestor.Assembly));
+            Assert.False(((IAssemblySymbol)other.Assembly).GivesAccessTo(requestor.Assembly));
             requestor.VerifyDiagnostics(
                 // (3,12): error CS0122: 'CAttribute' is inaccessible due to its protection level
                 // [assembly: C()]
@@ -521,7 +521,7 @@ public class A
                 assemblyName: "John",
                 parseOptions: parseOptions);
 
-            Assert.False(other.Assembly.GivesAccessTo(requestor.Assembly));
+            Assert.False(((IAssemblySymbol)other.Assembly).GivesAccessTo(requestor.Assembly));
             requestor.VerifyDiagnostics(
                 // error CS0284: Friend access was granted by 'John, Version=0.0.0.0, Culture=neutral, PublicKeyToken=ce65828c82a341f2',
                 // but the public key of the granting assembly ('Paul, Version=0.0.0.0, Culture=neutral, PublicKeyToken=ce65828c82a341f2')
@@ -565,7 +565,7 @@ namespace ClassLibrary2
                 assemblyName: "John",
                 parseOptions: parseOptions);
 
-            Assert.True(giver.Assembly.GivesAccessTo(requestor.Assembly));
+            Assert.True(((IAssemblySymbol)giver.Assembly).GivesAccessTo(requestor.Assembly));
             Assert.Empty(requestor.GetDiagnostics());
         }
 
@@ -597,7 +597,7 @@ namespace ClassLibrary2
                 options: TestOptions.SigningReleaseDll.WithCryptoKeyFile(s_keyPairFile).WithFriendAccessibleAssemblyPublicKeys("Paul", s_publicKey2),
                 parseOptions: parseOptions);
 
-            Assert.False(giver.Assembly.GivesAccessTo(requestor.Assembly));
+            Assert.False(((IAssemblySymbol)giver.Assembly).GivesAccessTo(requestor.Assembly));
             requestor.VerifyDiagnostics(
                 // (7,15): error CS0284: Friend access was granted by 'Paul, Version=0.0.0.0, Culture=neutral, PublicKeyToken=...',
                 // but the public key of the granting assembly ('...') does not match that specified by the /friendaccessto command-line argument.
@@ -636,7 +636,7 @@ public class A
                 options: TestOptions.SigningReleaseDll.WithFriendAccessibleAssemblyPublicKeys("Paul", s_publicKey),
                 parseOptions: parseOptions);
 
-            Assert.False(giver.Assembly.GivesAccessTo(requestor.Assembly));
+            Assert.False(((IAssemblySymbol)giver.Assembly).GivesAccessTo(requestor.Assembly));
             // In this compiler version all assembly attributes are bound eagerly during strong-name key
             // computation. The internal AssemblyKeyFileAttribute is therefore bound while IVF access is
             // still provisionally granted (the public key is not complete yet), so no CS0122 is reported
@@ -684,6 +684,61 @@ public class A
                 options: TestOptions.DebugDll.WithFriendAccessibleAssemblyPublicKeys("Other", default));
 
             Assert.Contains(comp.GetDiagnostics(), d => d.Code == (int)ErrorCode.WRN_UnassignedInternalField);
+        }
+
+        [Fact]
+        public void IVFReferenceAssemblyPreservesNullableMetadataForInternals()
+        {
+            var giver = CreateCompilation(
+                @"#nullable enable
+public class C
+{
+    internal static string? F(string? s) => s;
+    internal static void G(string s) { }
+    internal string? Field = null;
+    internal string? Property { get; set; }
+}",
+                assemblyName: "Giver",
+                options: WithNonNullTypesTrue(TestOptions.DebugDll),
+                parseOptions: TestOptions.Regular8.WithFeature("nullablePublicOnly"));
+
+            giver.VerifyDiagnostics();
+
+            // Reference assemblies always include internal members so that a consumer can access them
+            // after declaring InternalsVisibleFrom. The internal nullable annotations must be emitted
+            // and decoded by such a consumer as well.
+            var referenceAssembly = giver.EmitToImageReference(
+                EmitOptions.Default.WithEmitMetadataOnly(true).WithIncludePrivateMembers(false));
+
+            var requestor = CreateCompilation(
+                @"#nullable enable
+public class A
+{
+    public static void M(C c)
+    {
+        string f = C.F(null);
+        string field = c.Field;
+        C.G(null);
+    }
+}",
+                references: new[] { referenceAssembly },
+                options: WithNonNullTypesTrue(TestOptions.DebugDll).WithFriendAccessibleAssemblyPublicKeys("Giver", default),
+                assemblyName: "Requestor");
+
+            requestor.VerifyDiagnostics(
+                // (6,20): warning CS8600: Converting null literal or possible null value to non-nullable type.
+                Diagnostic(ErrorCode.WRN_ConvertingNullableToNonNullable, "C.F(null)").WithLocation(6, 20),
+                // (7,24): warning CS8600: Converting null literal or possible null value to non-nullable type.
+                Diagnostic(ErrorCode.WRN_ConvertingNullableToNonNullable, "c.Field").WithLocation(7, 24),
+                // (8,13): warning CS8625: Cannot convert null literal to non-nullable reference type.
+                Diagnostic(ErrorCode.WRN_NullAsNonNullable, "null").WithLocation(8, 13));
+
+            var c = requestor.GetTypeByMetadataName("C");
+            Assert.Equal(NullableAnnotation.Annotated, c.GetMember<MethodSymbol>("F").ReturnTypeWithAnnotations.NullableAnnotation);
+            Assert.Equal(NullableAnnotation.Annotated, c.GetMember<MethodSymbol>("F").Parameters[0].TypeWithAnnotations.NullableAnnotation);
+            Assert.Equal(NullableAnnotation.NotAnnotated, c.GetMember<MethodSymbol>("G").Parameters[0].TypeWithAnnotations.NullableAnnotation);
+            Assert.Equal(NullableAnnotation.Annotated, c.GetMember<FieldSymbol>("Field").TypeWithAnnotations.NullableAnnotation);
+            Assert.Equal(NullableAnnotation.Annotated, c.GetMember<PropertySymbol>("Property").TypeWithAnnotations.NullableAnnotation);
         }
 
         [Fact]
