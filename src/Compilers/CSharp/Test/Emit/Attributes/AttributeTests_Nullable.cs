@@ -2023,17 +2023,6 @@ internal class InternalTypes
     private protected class PrivateProtected : Base<object, string?> { }
     private class Private : Base<object, string?> { }
 }";
-            var expectedPublicOnly = @"
-[NullableContext(2)] [Nullable(0)] Base<T, U>
-    T
-    U
-    Base()
-PublicTypes
-    [Nullable({ 0, 1, 2 })] PublicTypes.Public
-    [Nullable({ 0, 1, 2 })] PublicTypes.Protected
-    [Nullable({ 0, 1, 2 })] PublicTypes.ProtectedInternal
-[Nullable({ 0, 1, 2 })] Namespace.Public
-";
             var expectedPublicAndInternal = @"
 [NullableContext(2)] [Nullable(0)] Base<T, U>
     T
@@ -2076,7 +2065,7 @@ InternalTypes
 [Nullable({ 0, 1, 2 })] Namespace.Public
 [Nullable({ 0, 1, 2 })] Namespace.Internal
 ";
-            EmitPrivateMetadata(source, expectedPublicOnly, expectedPublicAndInternal, expectedAll);
+            EmitPrivateMetadata(source, expectedPublicAndInternal, expectedAll);
         }
 
         [Fact]
@@ -2089,15 +2078,6 @@ InternalTypes
     internal delegate object InternalDelegate(object? arg);
     private delegate object PrivateDelegate(object? arg);
 }";
-            var expectedPublicOnly = @"
-Program
-    Program.ProtectedDelegate
-        [NullableContext(1)] System.Object! Invoke(System.Object? arg)
-            [Nullable(2)] System.Object? arg
-        System.IAsyncResult BeginInvoke(System.Object? arg, System.AsyncCallback callback, System.Object @object)
-            [Nullable(2)] System.Object? arg
-        [Nullable(1)] System.Object! EndInvoke(System.IAsyncResult result)
-";
             var expectedPublicAndInternal = @"
 Program
     Program.ProtectedDelegate
@@ -2134,7 +2114,7 @@ Program
             [Nullable(2)] System.Object? arg
         [Nullable(1)] System.Object! EndInvoke(System.IAsyncResult result)
 ";
-            EmitPrivateMetadata(source, expectedPublicOnly, expectedPublicAndInternal, expectedAll);
+            EmitPrivateMetadata(source, expectedPublicAndInternal, expectedAll);
         }
 
         [Fact]
@@ -2153,27 +2133,6 @@ public class Program
     private protected event D<object>? PrivateProtectedEvent { add { } remove { } }
     private event D<object?>? PrivateEvent { add { } remove { } }
 }";
-            var expectedPublicOnly = @"
-[NullableContext(2)] [Nullable(0)] Program
-    Program()
-    event D<System.Object?>? PublicEvent
-        void PublicEvent.add
-            D<System.Object?>? value
-        void PublicEvent.remove
-            D<System.Object?>? value
-    [Nullable(1)] event D<System.Object!>! InternalEvent
-    [Nullable({ 1, 2 })] event D<System.Object?>! ProtectedEvent
-        void ProtectedEvent.add
-            [Nullable({ 1, 2 })] D<System.Object?>! value
-        void ProtectedEvent.remove
-            [Nullable({ 1, 2 })] D<System.Object?>! value
-    [Nullable({ 1, 2 })] event D<System.Object?>! ProtectedInternalEvent
-        void ProtectedInternalEvent.add
-            [Nullable({ 1, 2 })] D<System.Object?>! value
-        void ProtectedInternalEvent.remove
-            [Nullable({ 1, 2 })] D<System.Object?>! value
-    [Nullable({ 2, 1 })] event D<System.Object!>? PrivateProtectedEvent
-";
             var expectedPublicAndInternal = @"
 [NullableContext(2)] [Nullable(0)] Program
     Program()
@@ -2237,7 +2196,7 @@ public class Program
         void PrivateEvent.remove
             D<System.Object?>? value
 ";
-            EmitPrivateMetadata(source, expectedPublicOnly, expectedPublicAndInternal, expectedAll);
+            EmitPrivateMetadata(source, expectedPublicAndInternal, expectedAll);
         }
 
         [Fact]
@@ -2253,13 +2212,6 @@ public class Program
     private protected object? PrivateProtectedField;
     private object? PrivateField;
 }";
-            var expectedPublicOnly = @"
-[NullableContext(1)] [Nullable(0)] Program
-    System.Object! PublicField
-    System.Object! ProtectedField
-    [Nullable(2)] System.Object? ProtectedInternalField
-    Program()
-";
             var expectedPublicAndInternal = @"
 [NullableContext(2)] [Nullable(0)] Program
     [Nullable(1)] System.Object! PublicField
@@ -2279,7 +2231,7 @@ public class Program
     System.Object? PrivateField
     Program()
 ";
-            EmitPrivateMetadata(source, expectedPublicOnly, expectedPublicAndInternal, expectedAll);
+            EmitPrivateMetadata(source, expectedPublicAndInternal, expectedAll);
         }
 
         [Fact]
@@ -2295,16 +2247,6 @@ public class Program
     private protected void PrivateProtectedMethod(object? arg) { }
     private object? PrivateMethod(object? arg) => null;
 }";
-            var expectedPublicOnly = @"
-[NullableContext(1)] [Nullable(0)] Program
-    void PublicMethod(System.Object! arg)
-        System.Object! arg
-    System.Object! ProtectedMethod(System.Object? arg)
-        [Nullable(2)] System.Object? arg
-    [NullableContext(2)] System.Object? ProtectedInternalMethod(System.Object? arg)
-        System.Object? arg
-    Program()
-";
             var expectedPublicAndInternal = @"
 [NullableContext(2)] [Nullable(0)] Program
     [NullableContext(1)] void PublicMethod(System.Object! arg)
@@ -2335,7 +2277,7 @@ public class Program
         System.Object? arg
     Program()
 ";
-            EmitPrivateMetadata(source, expectedPublicOnly, expectedPublicAndInternal, expectedAll);
+            EmitPrivateMetadata(source, expectedPublicAndInternal, expectedAll);
         }
 
         [Fact]
@@ -2351,16 +2293,6 @@ public class Program
     private protected object? PrivateProtectedProperty => null;
     private object? PrivateProperty => null;
 }";
-            var expectedPublicOnly = @"
-[NullableContext(2)] [Nullable(0)] Program
-    Program()
-    [Nullable(1)] System.Object! PublicProperty { get; }
-        [NullableContext(1)] System.Object! PublicProperty.get
-    [Nullable(1)] System.Object! ProtectedProperty { get; }
-        [NullableContext(1)] System.Object! ProtectedProperty.get
-    System.Object? ProtectedInternalProperty { get; }
-        System.Object? ProtectedInternalProperty.get
-";
             var expectedPublicAndInternal = @"
 [NullableContext(2)] [Nullable(0)] Program
     Program()
@@ -2391,7 +2323,7 @@ public class Program
     System.Object? PrivateProperty { get; }
         System.Object? PrivateProperty.get
 ";
-            EmitPrivateMetadata(source, expectedPublicOnly, expectedPublicAndInternal, expectedAll);
+            EmitPrivateMetadata(source, expectedPublicAndInternal, expectedAll);
         }
 
         [Fact]
@@ -2425,39 +2357,6 @@ public class Program
         public object this[object x, object y] => null;
     }
 }";
-            var expectedPublicOnly = @"
-[NullableContext(2)] [Nullable(0)] Program
-    Program()
-    [Nullable(0)] Program.PublicType
-        PublicType()
-        System.Object? this[System.Object? x, System.Object! y] { get; }
-            System.Object? x
-            [Nullable(1)] System.Object! y
-            System.Object? this[System.Object? x, System.Object! y].get
-                System.Object? x
-                [Nullable(1)] System.Object! y
-    [Nullable(0)] Program.ProtectedType
-        ProtectedType()
-        System.Object? this[System.Object! x, System.Object? y] { get; set; }
-            [Nullable(1)] System.Object! x
-            System.Object? y
-            System.Object? this[System.Object! x, System.Object? y].get
-                [Nullable(1)] System.Object! x
-                System.Object? y
-            void this[System.Object! x, System.Object? y].set
-                [Nullable(1)] System.Object! x
-                System.Object? y
-                System.Object? value
-    [NullableContext(1)] [Nullable(0)] Program.ProtectedInternalType
-        ProtectedInternalType()
-        System.Object! this[System.Object! x, System.Object! y] { set; }
-            System.Object! x
-            System.Object! y
-            void this[System.Object! x, System.Object! y].set
-                System.Object! x
-                System.Object! y
-                System.Object! value
-";
             var expectedPublicAndInternal = @"
 [NullableContext(1)] [Nullable(0)] Program
     Program()
@@ -2572,7 +2471,7 @@ public class Program
                 System.Object! x
                 System.Object! y
 ";
-            EmitPrivateMetadata(source, expectedPublicOnly, expectedPublicAndInternal, expectedAll);
+            EmitPrivateMetadata(source, expectedPublicAndInternal, expectedAll);
         }
 
         [Fact]
@@ -2598,12 +2497,6 @@ public class Program
     {
     }
 }";
-            var expectedPublicOnly = @"
-Program
-    [NullableContext(1)] void ProtectedMethod<T, U>() where T : notnull where U : class!
-        T
-        U
-";
             var expectedPublicAndInternal = @"
 [NullableContext(1)] [Nullable(0)] Program
     void ProtectedMethod<T, U>() where T : notnull where U : class!
@@ -2627,7 +2520,7 @@ Program
         U
     Program()
 ";
-            EmitPrivateMetadata(source, expectedPublicOnly, expectedPublicAndInternal, expectedAll);
+            EmitPrivateMetadata(source, expectedPublicAndInternal, expectedAll);
         }
 
         [Fact]
@@ -2648,23 +2541,6 @@ public class C : I<object?>
     object?[] I<object?>.this[object? index] => throw null!;
 }";
             // Attributes emitted for explicitly-implemented property and indexer, but not for accessors.
-            var expectedPublicOnly = @"
-[NullableContext(1)] I<T>
-    [Nullable(2)] T
-    T M(T[]! args)
-        T[]! args
-    T P { get; set; }
-        T P.get
-        void P.set
-            T value
-    T[]! this[T index] { get; }
-        T index
-        T[]! this[T index].get
-            T index
-C
-    [Nullable(2)] System.Object? I<System.Object>.P { get; set; }
-    [Nullable({ 1, 2 })] System.Object?[]! I<System.Object>.Item[System.Object index] { get; }
-";
             // Attributes emitted for explicitly-implemented property and indexer, but not for accessors.
             var expectedPublicAndInternal = @"
 [NullableContext(1)] I<T>
@@ -2712,7 +2588,7 @@ C
     [Nullable({ 1, 2 })] System.Object?[]! I<System.Object>.get_Item(System.Object? index)
         System.Object? index
 ";
-            EmitPrivateMetadata(source, expectedPublicOnly, expectedPublicAndInternal, expectedAll);
+            EmitPrivateMetadata(source, expectedPublicAndInternal, expectedAll);
         }
 
         [Fact]
@@ -2728,10 +2604,6 @@ public class Public
         System.Action a = () => { s.ToString(); };
     }
 }";
-            var expectedPublicOnly = @"
-S<T>
-    [Nullable(2)] T
-";
             var expectedPublicAndInternal = @"
 S<T>
     [Nullable(2)] T
@@ -2743,7 +2615,7 @@ Public
     Public.<>c__DisplayClass0_0
         [Nullable({ 0, 2 })] S<System.Object?> s
 ";
-            EmitPrivateMetadata(source, expectedPublicOnly, expectedPublicAndInternal, expectedAll);
+            EmitPrivateMetadata(source, expectedPublicAndInternal, expectedAll);
         }
 
         [Fact]
@@ -2757,7 +2629,6 @@ Public
         _ = new System.Action<string?>((string y) => { });
     }
 }";
-            var expectedPublicOnly = @"";
             var expectedPublicAndInternal = @"";
             var expectedAll = @"
 Public
@@ -2768,7 +2639,7 @@ Public
         [NullableContext(1)] void <PrivateMethod>b__0_0(System.String! y)
             System.String! y
 ";
-            EmitPrivateMetadata(source, expectedPublicOnly, expectedPublicAndInternal, expectedAll);
+            EmitPrivateMetadata(source, expectedPublicAndInternal, expectedAll);
         }
 
         [Fact]
@@ -2782,10 +2653,9 @@ Public
         _ = new { A = new object(), B = (string?)null };
     }
 }";
-            var expectedPublicOnly = @"";
             var expectedPublicAndInternal = @"";
             var expectedAll = @"";
-            EmitPrivateMetadata(source, expectedPublicOnly, expectedPublicAndInternal, expectedAll);
+            EmitPrivateMetadata(source, expectedPublicAndInternal, expectedAll);
         }
 
         [Fact]
@@ -2800,10 +2670,6 @@ public class Program
         yield break;
     }
 }";
-            var expectedPublicOnly = @"
-Program
-    [Nullable({ 1, 2 })] System.Collections.Generic.IEnumerable<System.Object?>! F()
-";
             var expectedPublicAndInternal = @"
 Program
     [Nullable({ 1, 2 })] System.Collections.Generic.IEnumerable<System.Object?>! F()
@@ -2816,10 +2682,10 @@ Program
         System.Object System.Collections.Generic.IEnumerator<System.Object>.Current { get; }
             [Nullable(2)] System.Object? System.Collections.Generic.IEnumerator<System.Object>.Current.get
 ";
-            EmitPrivateMetadata(source, expectedPublicOnly, expectedPublicAndInternal, expectedAll);
+            EmitPrivateMetadata(source, expectedPublicAndInternal, expectedAll);
         }
 
-        private void EmitPrivateMetadata(string source, string expectedPublicOnly, string expectedPublicAndInternal, string expectedAll)
+        private void EmitPrivateMetadata(string source, string expectedPublicAndInternal, string expectedAll)
         {
             var sourceIVTs =
 @"using System.Runtime.CompilerServices;
@@ -2827,8 +2693,12 @@ Program
 
             var options = WithNonNullTypesTrue().WithMetadataImportOptions(MetadataImportOptions.All);
             var parseOptions = TestOptions.Regular8;
+            // Reference assemblies always include internal members (a consumer may declare
+            // InternalsVisibleFrom), so nullablePublicOnly keeps nullable annotations for internal
+            // members even when the assembly does not contain InternalsVisibleTo. Therefore the
+            // nullablePublicOnly output is the same with or without InternalsVisibleTo.
             AssertNullableAttributes(CreateCompilation(source, options: options, parseOptions: parseOptions), expectedAll);
-            AssertNullableAttributes(CreateCompilation(source, options: options, parseOptions: parseOptions.WithFeature("nullablePublicOnly")), expectedPublicOnly);
+            AssertNullableAttributes(CreateCompilation(source, options: options, parseOptions: parseOptions.WithFeature("nullablePublicOnly")), expectedPublicAndInternal);
             AssertNullableAttributes(CreateCompilation(new[] { source, sourceIVTs }, options: options, parseOptions: parseOptions), expectedAll);
             AssertNullableAttributes(CreateCompilation(new[] { source, sourceIVTs }, options: options, parseOptions: parseOptions.WithFeature("nullablePublicOnly")), expectedPublicAndInternal);
         }
@@ -2965,6 +2835,27 @@ internal class B : I<object>
                 // (10,30): warning CS8618: Non-nullable event 'E' is uninitialized. Consider declaring the event as nullable.
                 //     private event D<object?> E;
                 Diagnostic(ErrorCode.WRN_UninitializedNonNullableField, "E").WithArguments("event", "E").WithLocation(10, 30),
+                // (18,19): error CS0656: Missing compiler required member 'System.Runtime.CompilerServices.NullableAttribute..ctor'
+                // internal delegate T D<T>();
+                Diagnostic(ErrorCode.ERR_MissingPredefinedMember, "T").WithArguments("System.Runtime.CompilerServices.NullableAttribute", ".ctor").WithLocation(18, 19),
+                // (18,23): error CS0656: Missing compiler required member 'System.Runtime.CompilerServices.NullableAttribute..ctor'
+                // internal delegate T D<T>();
+                Diagnostic(ErrorCode.ERR_MissingPredefinedMember, "T").WithArguments("System.Runtime.CompilerServices.NullableAttribute", ".ctor").WithLocation(18, 23),
+                // (19,22): error CS0656: Missing compiler required member 'System.Runtime.CompilerServices.NullableAttribute..ctor'
+                // internal interface I<T> { }
+                Diagnostic(ErrorCode.ERR_MissingPredefinedMember, "T").WithArguments("System.Runtime.CompilerServices.NullableAttribute", ".ctor").WithLocation(19, 22),
+                // (20,16): error CS0656: Missing compiler required member 'System.Runtime.CompilerServices.NullableAttribute..ctor'
+                // internal class B : I<object>
+                Diagnostic(ErrorCode.ERR_MissingPredefinedMember, "B").WithArguments("System.Runtime.CompilerServices.NullableAttribute", ".ctor").WithLocation(20, 16),
+                // (22,19): error CS0656: Missing compiler required member 'System.Runtime.CompilerServices.NullableAttribute..ctor'
+                //     public static object operator!(B b) => b;
+                Diagnostic(ErrorCode.ERR_MissingPredefinedMember, "object").WithArguments("System.Runtime.CompilerServices.NullableAttribute", ".ctor").WithLocation(22, 19),
+                // (22,36): error CS0656: Missing compiler required member 'System.Runtime.CompilerServices.NullableAttribute..ctor'
+                //     public static object operator!(B b) => b;
+                Diagnostic(ErrorCode.ERR_MissingPredefinedMember, "B b").WithArguments("System.Runtime.CompilerServices.NullableAttribute", ".ctor").WithLocation(22, 36),
+                // (23,29): error CS0656: Missing compiler required member 'System.Runtime.CompilerServices.NullableAttribute..ctor'
+                //     public event D<object?> E;
+                Diagnostic(ErrorCode.ERR_MissingPredefinedMember, "E").WithArguments("System.Runtime.CompilerServices.NullableAttribute", ".ctor").WithLocation(23, 29),
                 // (23,29): warning CS8618: Non-nullable event 'E' is uninitialized. Consider declaring the event as nullable.
                 //     public event D<object?> E;
                 Diagnostic(ErrorCode.WRN_UninitializedNonNullableField, "E").WithArguments("event", "E").WithLocation(23, 29)

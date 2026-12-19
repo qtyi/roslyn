@@ -3358,12 +3358,18 @@ namespace Microsoft.CodeAnalysis.CSharp
             // use the accessibility of the container.
             symbol = getExplicitAccessibilitySymbol(symbol);
 
-            if (!AccessCheck.IsEffectivelyPublicOrInternal(symbol, out bool isInternal))
+            if (!AccessCheck.IsEffectivelyPublicOrInternal(symbol, out _))
             {
                 return false;
             }
 
-            return !isInternal || SourceAssembly.InternalsAreVisible;
+            // Reference assemblies always include internal members because a consumer may declare
+            // InternalsVisibleFrom (/friendaccessto) after this assembly is built (see PEWriter/Members.cs).
+            // Therefore nullable annotations for internal members are needed even in nullablePublicOnly
+            // mode, where the assembly does not necessarily contain an InternalsVisibleTo attribute.
+            // InternalsAreVisible itself is intentionally left unchanged: it continues to represent an
+            // explicit InternalsVisibleTo grant (and controls e.g. unused internal field warnings).
+            return true;
 
             static Symbol getExplicitAccessibilitySymbol(Symbol symbol)
             {
