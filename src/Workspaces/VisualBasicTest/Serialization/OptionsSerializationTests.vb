@@ -34,11 +34,11 @@ Namespace Microsoft.CodeAnalysis.VisualBasic.UnitTests.Serialization
                 Dim service = workspace.Services.GetLanguageServices(LanguageNames.VisualBasic).GetService(Of IOptionsSerializationService)()
 
                 Using stream = New MemoryStream()
-                    Dim writer = New ObjectWriter(stream, leaveOpen:=True)
+                    Dim writer = New ObjectWriter(stream)
                     service.WriteTo(options, writer, CancellationToken.None)
                     stream.Position = 0
 
-                    Dim reader = ObjectReader.TryGetReader(stream, leaveOpen:=True)
+                    Dim reader = ObjectReader.TryGetReader(stream)
                     Dim serializedOptions = DirectCast(
                         service.ReadCompilationOptionsFrom(reader, CancellationToken.None),
                         VisualBasicCompilationOptions)

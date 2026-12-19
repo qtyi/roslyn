@@ -38,11 +38,11 @@ namespace Microsoft.CodeAnalysis.CSharp.UnitTests.Serialization
             var service = workspace.Services.GetLanguageServices(LanguageNames.CSharp).GetService<IOptionsSerializationService>();
 
             using var stream = new MemoryStream();
-            var writer = new ObjectWriter(stream, leaveOpen: true);
+            var writer = new ObjectWriter(stream);
             service.WriteTo(options, writer, CancellationToken.None);
             stream.Position = 0;
 
-            var reader = ObjectReader.TryGetReader(stream, leaveOpen: true);
+            var reader = ObjectReader.TryGetReader(stream);
             var serializedOptions = (CSharpCompilationOptions)service.ReadCompilationOptionsFrom(reader, CancellationToken.None);
 
             var keys = serializedOptions.FriendAccessibleAssemblyPublicKeys["GIVER"];
