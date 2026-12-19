@@ -830,6 +830,36 @@ namespace Microsoft.CodeAnalysis.BuildTasks.UnitTests
             AssertEx.Equal("/out:test.exe test.cs", csc.GenerateResponseFileContents());
         }
 
+        [Fact]
+        public void FriendAccessibleAssemblies()
+        {
+            var csc = new Csc
+            {
+                Sources = MSBuildUtil.CreateTaskItems("test.cs"),
+                FriendAccessibleAssemblies = MSBuildUtil.CreateTaskItems("Giver", "Other, PublicKey=0102"),
+            };
+
+            AssertEx.Equal(
+                "/out:test.exe /friendaccessto:Giver /friendaccessto:\"Other, PublicKey=0102\" test.cs",
+                csc.GenerateResponseFileContents());
+
+            csc = new Csc
+            {
+                Sources = MSBuildUtil.CreateTaskItems("test.cs"),
+                FriendAccessibleAssemblies = MSBuildUtil.CreateTaskItems("Other,PublicKey=0102"),
+            };
+
+            AssertEx.Equal(
+                "/out:test.exe /friendaccessto:\"Other,PublicKey=0102\" test.cs",
+                csc.GenerateResponseFileContents());
+
+            csc = new Csc
+            {
+                Sources = MSBuildUtil.CreateTaskItems("test.cs"),
+            };
+
+            AssertEx.Equal("/out:test.exe test.cs", csc.GenerateResponseFileContents());
+        }
         [ConditionalFact(typeof(UnixLikeOnly)), WorkItem("https://github.com/dotnet/roslyn/issues/80865")]
         public void SourceFileInRootDirectoryOnUnix()
         {

@@ -608,6 +608,36 @@ C:\Test Path (123)\hellovb.vb(7) : error BC30451: 'asdf' is not declared. It may
             AssertEx.Equal("/optionstrict:custom /out:test.exe test.vb", vbc.GenerateResponseFileContents());
         }
 
+        [Fact]
+        public void FriendAccessibleAssemblies()
+        {
+            var vbc = new Vbc
+            {
+                Sources = MSBuildUtil.CreateTaskItems("test.vb"),
+                FriendAccessibleAssemblies = MSBuildUtil.CreateTaskItems("Giver", "Other, PublicKey=0102"),
+            };
+
+            AssertEx.Equal(
+                "/optionstrict:custom /out:test.exe /friendaccessto:Giver /friendaccessto:\"Other, PublicKey=0102\" test.vb",
+                vbc.GenerateResponseFileContents());
+
+            vbc = new Vbc
+            {
+                Sources = MSBuildUtil.CreateTaskItems("test.vb"),
+                FriendAccessibleAssemblies = MSBuildUtil.CreateTaskItems("Other,PublicKey=0102"),
+            };
+
+            AssertEx.Equal(
+                "/optionstrict:custom /out:test.exe /friendaccessto:\"Other,PublicKey=0102\" test.vb",
+                vbc.GenerateResponseFileContents());
+
+            vbc = new Vbc
+            {
+                Sources = MSBuildUtil.CreateTaskItems("test.vb"),
+            };
+
+            AssertEx.Equal("/optionstrict:custom /out:test.exe test.vb", vbc.GenerateResponseFileContents());
+        }
         [ConditionalFact(typeof(UnixLikeOnly)), WorkItem("https://github.com/dotnet/roslyn/issues/80865")]
         public void SourceFileInRootDirectoryOnUnix()
         {
