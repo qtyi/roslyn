@@ -547,6 +547,28 @@ namespace Microsoft.CodeAnalysis
             }
             writer.WriteArrayEnd();
 
+            // Only serialize the InternalsVisibleFrom configuration when it is non-empty so that the
+            // deterministic key (and its JSON baseline) for default compilation options is unchanged.
+            if (options.FriendAccessibleAssemblyPublicKeys.Count > 0)
+            {
+                // Sort assembly names and public keys so that the key does not depend on the insertion
+                // order of the option map or on the iteration order of the public key hash sets.
+                writer.WriteKey("friendAccessibleAssemblyPublicKeys");
+                writer.WriteObjectStart();
+                foreach (var (name, keys) in options.FriendAccessibleAssemblyPublicKeys.OrderBy(static pair => pair.Key, StringComparer.Ordinal))
+                {
+                    // PublicKeyToString produces a fixed-width (two hex digits per byte) representation,
+                    // unlike EncodeByteArrayValue which is not unambiguous for arbitrary byte sequences.
+                    writer.WriteArrayStart(name);
+                    foreach (var key in keys.Select(static key => AssemblyIdentity.PublicKeyToString(key)).OrderBy(static key => key, StringComparer.Ordinal))
+                    {
+                        writer.Write(key);
+                    }
+                    writer.WriteArrayEnd();
+                }
+                writer.WriteObjectEnd();
+            }
+
             if (options.Deterministic)
             {
                 writer.Write("deterministic", true);
