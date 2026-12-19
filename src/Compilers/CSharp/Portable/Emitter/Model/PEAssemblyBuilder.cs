@@ -327,11 +327,6 @@ namespace Microsoft.CodeAnalysis.CSharp.Emit
             {
                 needsAttributes |= EmbeddableAttributes.NullablePublicOnlyAttribute;
             }
-            if (ShouldEmitNullablePublicOnlyAttribute() &&
-                Compilation.CheckIfAttributeShouldBeEmbedded(EmbeddableAttributes.NullablePublicOnlyAttribute, diagnostics, Location.None))
-            {
-                needsAttributes |= EmbeddableAttributes.NullablePublicOnlyAttribute;
-            }
 
             if (ShouldEmitIgnoresAccessChecksToAttribute() &&
                 Compilation.CheckIfAttributeShouldBeEmbedded(EmbeddableAttributes.IgnoresAccessChecksToAttribute, diagnostics, Location.None))
