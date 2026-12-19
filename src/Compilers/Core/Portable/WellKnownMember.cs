@@ -535,7 +535,10 @@ namespace Microsoft.CodeAnalysis
         System_MissingMethodException__ctor,
         System_Runtime_CompilerServices_MetadataUpdateOriginalTypeAttribute__ctor,
 
-        Count
+
+        System_Runtime_CompilerServices_IgnoresAccessChecksToAttribute__ctor,
+
+        Count,
 
         // Remember to update the AllWellKnownTypeMembers tests when making changes here
     }
