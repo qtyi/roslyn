@@ -144,8 +144,8 @@ class Program
 ## Private members
 
 To reduce the size of metadata, the C#8 compiler can be configured to not emit attributes
-for members that are inaccessible outside the assembly (`private` members, and also `internal` members
-if the assembly does not contain `InternalsVisibleToAttribute` attributes).
+for members that are inaccessible outside the assembly (`private` members). Internal members are
+always annotated because reference assemblies include them (see below).
 
 The compiler behavior is configured from a command-line flag.
 For now a feature flag is used: `-features:nullablePublicOnly`.
@@ -153,6 +153,12 @@ For now a feature flag is used: `-features:nullablePublicOnly`.
 If private member attributes are dropped, the compiler will emit a `[module: NullablePublicOnly]` attribute.
 The presence or absence of the `NullablePublicOnlyAttribute` can be used by tools to interpret
 the nullability of private members that do not have an associated `NullableAttribute` attribute.
+
+Because reference assemblies always include internal members (a consumer can declare friend access
+with `InternalsVisibleFrom` after this assembly is built), internal members are annotated as well,
+even if the assembly does not contain an `InternalsVisibleToAttribute`. When `nullablePublicOnly` is
+enabled, `NullablePublicOnlyAttribute.IncludesInternals` is therefore `true`. Only `private` members
+have their nullable annotations omitted.
 
 For members that do not have explicit accessibility in metadata
 (specifically for parameters, type parameters, events, and properties),

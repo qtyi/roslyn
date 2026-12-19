@@ -329,7 +329,9 @@ class Program
 
             var parseOptions = TestOptions.Regular8;
             CompileAndVerify(source, parseOptions: parseOptions, expectedOutput: "<null>");
-            CompileAndVerify(source, parseOptions: parseOptions.WithFeature("nullablePublicOnly"), expectedOutput: "False");
+            // Nullable annotations are emitted for internal members too (reference assemblies keep
+            // internals for InternalsVisibleFrom consumers), so IncludesInternals is true.
+            CompileAndVerify(source, parseOptions: parseOptions.WithFeature("nullablePublicOnly"), expectedOutput: "True");
             CompileAndVerify(new[] { source, sourceIVTs }, parseOptions: parseOptions, expectedOutput: "<null>");
             CompileAndVerify(new[] { source, sourceIVTs }, parseOptions: parseOptions.WithFeature("nullablePublicOnly"), expectedOutput: "True");
         }
