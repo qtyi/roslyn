@@ -5629,4 +5629,7 @@
   <data name="ERR_UnmanagedCallersOnlyNotSupported" xml:space="preserve">
     <value>'UnmanagedCallersOnly' attribute is not supported.</value>
   </data>
+  <data name="ERR_FriendRefNotEqualToOrigin" xml:space="preserve">
+    <value>Friend access was granted by '{0}', but the public key of the granting assembly ('{1}') does not match that specified by the /friendaccessto command-line argument.</value>
+  </data>
 </root>
