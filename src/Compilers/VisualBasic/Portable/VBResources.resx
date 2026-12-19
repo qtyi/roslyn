@@ -5546,4 +5546,7 @@
   <data name="ERR_MultipleAnalyzerConfigsInSameDir" xml:space="preserve">
     <value>Multiple analyzer config files cannot be in the same directory ('{0}').</value>
   </data>
+<data name="ERR_FriendRefNotEqualToOrigin" xml:space="preserve">
+    <value>Friend access was granted by '{0}', but the public key of the granting assembly ('{1}') does not match that specified by the /friendaccessto command-line argument.</value>
+  </data>
 </root>
