@@ -161,7 +161,9 @@ class B : A<object?>
             CompileAndVerify(comp, symbolValidator: AssertNoNullablePublicOnlyAttribute);
 
             comp = CreateCompilation(source, options: options, parseOptions: parseOptions.WithNullablePublicOnly());
-            CompileAndVerify(comp, symbolValidator: AssertNoNullablePublicOnlyAttribute);
+            // Internal types are annotated even without InternalsVisibleTo: reference assemblies
+            // always keep internal members since a consumer may declare InternalsVisibleFrom.
+            CompileAndVerify(comp, symbolValidator: AssertNullablePublicOnlyAttribute);
         }
 
         [Fact]
@@ -563,7 +565,9 @@ public class Program
 
             var parseOptions = TestOptions.Regular8;
             CompileAndVerify(source, parseOptions: parseOptions, expectedOutput: "<null>");
-            CompileAndVerify(source, parseOptions: parseOptions.WithNullablePublicOnly(), expectedOutput: "False");
+            // Nullable annotations are emitted for internal members too (reference assemblies keep
+            // internals for InternalsVisibleFrom consumers), so IncludesInternals is true.
+            CompileAndVerify(source, parseOptions: parseOptions.WithNullablePublicOnly(), expectedOutput: "True");
             CompileAndVerify(new[] { source, sourceIVTs }, parseOptions: parseOptions, expectedOutput: "<null>");
             CompileAndVerify(new[] { source, sourceIVTs }, parseOptions: parseOptions.WithNullablePublicOnly(), expectedOutput: "True");
         }
