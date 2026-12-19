@@ -265,6 +265,8 @@ namespace Microsoft.CodeAnalysis
         Microsoft_CodeAnalysis_Runtime_Instrumentation,
         System_Runtime_CompilerServices_ReferenceAssemblyAttribute,
 
+        System_Runtime_CompilerServices_IgnoresAccessChecksToAttribute,
+
         NextAvailable,
     }
 
@@ -522,7 +524,8 @@ namespace Microsoft.CodeAnalysis
 
             "Microsoft.CodeAnalysis.Runtime.Instrumentation",
 
-            "System.Runtime.CompilerServices.ReferenceAssemblyAttribute"
+            "System.Runtime.CompilerServices.ReferenceAssemblyAttribute",
+            "System.Runtime.CompilerServices.IgnoresAccessChecksToAttribute"
         };
 
         private readonly static Dictionary<string, WellKnownType> s_nameToTypeIdMap = new Dictionary<string, WellKnownType>((int)Count);

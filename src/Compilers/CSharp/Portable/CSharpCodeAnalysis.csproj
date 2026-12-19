@@ -695,6 +695,7 @@
     <Compile Include="Symbols\Synthesized\SynthesizedBackingFieldSymbol.cs" />
     <Compile Include="Symbols\Synthesized\SynthesizedContainer.cs" />
     <Compile Include="Symbols\Synthesized\SynthesizedDelegateSymbol.cs" />
+    <Compile Include="Symbols\Synthesized\SynthesizedEmbeddedIgnoresAccessChecksToAttributeSymbol.cs" />
     <Compile Include="Symbols\Synthesized\SynthesizedEntryPointSymbol.cs" />
     <Compile Include="Symbols\Synthesized\SynthesizedEnumValueFieldSymbol.cs" />
     <Compile Include="Symbols\Synthesized\SynthesizedExplicitImplementationForwardingMethod.cs" />

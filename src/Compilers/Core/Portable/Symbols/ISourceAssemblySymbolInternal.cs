@@ -18,6 +18,12 @@ namespace Microsoft.CodeAnalysis
 
         Version AssemblyVersionPattern { get; }
 
+        /// <summary>
+        /// True if this assembly declares any <c>InternalsVisibleTo</c> friend. This determines
+        /// whether warnings for unused internal members are suppressed. Reference assemblies always
+        /// preserve internal members because a consumer can declare <c>InternalsVisibleFrom</c>
+        /// access to them.
+        /// </summary>
         bool InternalsAreVisible { get; }
     }
 }

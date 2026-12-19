@@ -25,6 +25,7 @@ Partial Public Class InternalsVisibleToAndStrongNameTests
     Private Shared ReadOnly s_keyPairFile As String = SigningTestHelpers.KeyPairFile
     Private Shared ReadOnly s_publicKeyFile As String = SigningTestHelpers.PublicKeyFile
     Private Shared ReadOnly s_publicKey As ImmutableArray(Of Byte) = SigningTestHelpers.PublicKey
+    Private Shared ReadOnly s_publicKey2 As ImmutableArray(Of Byte) = SigningTestHelpers.PublicKey2
     Private Shared ReadOnly s_defaultProvider As DesktopStrongNameProvider = New SigningTestHelpers.VirtualizedStrongNameProvider(ImmutableArray.Create(Of String)())
 
     Private Shared Function GetProviderWithPath(keyFilePath As String) As DesktopStrongNameProvider

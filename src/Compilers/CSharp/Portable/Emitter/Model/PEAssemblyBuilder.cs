@@ -56,9 +56,22 @@ namespace Microsoft.CodeAnalysis.CSharp.Emit
 
         public override ISourceAssemblySymbolInternal SourceAssemblyOpt => _sourceAssembly;
 
-        internal override ImmutableArray<NamedTypeSymbol> GetAdditionalTopLevelTypes()
+        internal override ImmutableArray<NamedTypeSymbol> GetAdditionalTopLevelTypes(DiagnosticBag diagnostics)
         {
             return _additionalTypes;
+        }
+
+        internal override ImmutableArray<NamedTypeSymbol> GetEmbeddedTypes(DiagnosticBag diagnostics)
+        {
+            var builder = ArrayBuilder<NamedTypeSymbol>.GetInstance();
+
+            if (ShouldEmitIgnoresAccessChecksToAttribute() &&
+                Compilation.CheckIfIgnoresAccessChecksToAttributeShouldBeEmbedded(diagnostics, Location.None))
+            {
+                builder.Add(_sourceAssembly.GetOrCreateEmbeddedIgnoresAccessChecksToAttribute(diagnostics));
+            }
+
+            return builder.ToImmutableAndFree();
         }
 
         public sealed override IEnumerable<Cci.IFileReference> GetFiles(EmitContext context)
@@ -131,6 +144,7 @@ namespace Microsoft.CodeAnalysis.CSharp.Emit
         public override string Name => _metadataName;
         public AssemblyIdentity Identity => _sourceAssembly.Identity;
         public Version AssemblyVersionPattern => _sourceAssembly.AssemblyVersionPattern;
+
     }
 
     internal sealed class PEAssemblyBuilder : PEAssemblyBuilderBase
