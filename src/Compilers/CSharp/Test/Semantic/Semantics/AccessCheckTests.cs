@@ -1,6 +1,7 @@
 ﻿// Copyright (c) Microsoft.  All Rights Reserved.  Licensed under the Apache License, Version 2.0.  See License.txt in the project root for license information.
 
 using System.Collections.Generic;
+using System.Collections.Immutable;
 using System.Linq;
 using Microsoft.CodeAnalysis.CSharp.Symbols;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -1311,6 +1312,47 @@ class A { }";
                 // (5,13): error CS0122: 'A' is inaccessible due to its protection level
                 //         new A();
                 Diagnostic(ErrorCode.ERR_BadAccess, "A").WithArguments("A").WithLocation(5, 13));
+        }
+
+        [Fact]
+        public void AccessCheckInternalViaInternalsVisibleFrom()
+        {
+            CSharpCompilation other = CreateCompilation(@"
+public class C
+{
+    static public int c_pub;
+    static internal int c_int;
+    static protected int c_pro;
+    static internal protected int c_intpro;
+    static private int c_priv;
+}
+
+internal class D
+{
+    static public int d_pub;
+}", assemblyName: "other");
+
+            CSharpCompilation c = CreateCompilation(@"
+public class A
+{
+    public void m() {
+        int a = C.c_pub;
+        int b = C.c_int;
+        int c = C.c_pro;
+        int d = C.c_intpro;
+        int e = C.c_priv;
+        int f = D.d_pub;
+    }
+}", assemblyName: "c", references: new List<MetadataReference>() { new CSharpCompilationReference(other) }, options: TestOptions.DebugDll.WithFriendAccessibleAssemblyPublicKeys("other", ImmutableArray<byte>.Empty));
+
+            c.VerifyDiagnostics(
+                // (7,19): error CS0122: 'C.c_pro' is inaccessible due to its protection level
+                //         int c = C.c_pro;
+                Diagnostic(ErrorCode.ERR_BadAccess, "c_pro").WithArguments("C.c_pro").WithLocation(7, 19),
+                // (9,19): error CS0122: 'C.c_priv' is inaccessible due to its protection level
+                //         int e = C.c_priv;
+                Diagnostic(ErrorCode.ERR_BadAccess, "c_priv").WithArguments("C.c_priv").WithLocation(9, 19)
+                );
         }
     }
 }

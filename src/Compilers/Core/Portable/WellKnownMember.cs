@@ -442,6 +442,8 @@ namespace Microsoft.CodeAnalysis
         System_Math__FloorDouble,
         System_Math__TruncateDouble,
 
+        System_Runtime_CompilerServices_IgnoresAccessChecksToAttribute__ctor,
+
         Count
     }
 }

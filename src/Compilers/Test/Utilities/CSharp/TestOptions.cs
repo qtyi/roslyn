@@ -2,6 +2,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Collections.Immutable;
 using System.Linq;
 
 namespace Microsoft.CodeAnalysis.CSharp.Test.Utilities
@@ -18,6 +19,7 @@ namespace Microsoft.CodeAnalysis.CSharp.Test.Utilities
         public static readonly CSharpParseOptions Regular7_2 = Regular.WithLanguageVersion(LanguageVersion.CSharp7_2);
         public static readonly CSharpParseOptions Regular7_3 = Regular.WithLanguageVersion(LanguageVersion.CSharp7_3);
         public static readonly CSharpParseOptions RegularWithDocumentationComments = Regular.WithDocumentationMode(DocumentationMode.Diagnose);
+        public static readonly CSharpParseOptions RegularWithLegacyStrongName = Regular.WithFeature("UseLegacyStrongNameProvider");
         public static readonly CSharpParseOptions WithoutImprovedOverloadCandidates = Regular.WithLanguageVersion(MessageID.IDS_FeatureImprovedOverloadCandidates.RequiredVersion() - 1);
 
         private static readonly SmallDictionary<string, string> s_experimentalFeatures = new SmallDictionary<string, string> { };
@@ -88,6 +90,23 @@ namespace Microsoft.CodeAnalysis.CSharp.Test.Utilities
         public static CSharpParseOptions WithFlowAnalysisFeature(this CSharpParseOptions options)
         {
             return options.WithFeatures(options.Features.Concat(new[] { new KeyValuePair<string, string>("flow-analysis", "true") }));
+        }
+
+        public static CSharpParseOptions WithFeature(this CSharpParseOptions options, string feature, string value = "true")
+        {
+            return options.WithFeatures(options.Features.Concat(new[] { new KeyValuePair<string, string>(feature, value) }));
+        }
+
+        public static CSharpCompilationOptions WithFriendAccessibleAssemblyPublicKeys(this CSharpCompilationOptions options, string name, ImmutableArray<byte> publicKey)
+        {
+            return options.WithFriendAccessibleAssemblyPublicKeys(ImmutableDictionary<string, ImmutableHashSet<ImmutableArray<byte>>>.Empty.Add(name, ImmutableHashSet<ImmutableArray<byte>>.Empty.Add(publicKey)));
+        }
+
+        public static CSharpCompilationOptions WithFriendAccessibleAssemblyPublicKeys(this CSharpCompilationOptions options, params (string name, ImmutableArray<byte> publicKey)[] identities)
+        {
+            return options.WithFriendAccessibleAssemblyPublicKeys(identities.GroupBy(tuple => tuple.name).ToImmutableDictionary(
+                group => group.Key,
+                group => group.Select(tuple => tuple.publicKey).ToImmutableHashSet()));
         }
     }
 }
