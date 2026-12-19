@@ -493,6 +493,8 @@ namespace Microsoft.CodeAnalysis
 
         System_Threading_CancellationToken__Equals,
 
+        System_Runtime_CompilerServices_IgnoresAccessChecksToAttribute__ctor,
+
         Count
 
         // Remember to update the AllWellKnownTypeMembers tests when making changes here

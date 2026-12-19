@@ -576,6 +576,15 @@ namespace Microsoft.CodeAnalysis.CSharp
                 WellKnownMember.System_Runtime_CompilerServices_NullableAttribute__ctorTransformFlags);
         }
 
+        internal bool CheckIfIgnoresAccessChecksToAttributeShouldBeEmbedded(DiagnosticBag diagnosticsOpt, Location locationOpt)
+        {
+            return CheckIfAttributeShouldBeEmbedded(
+                diagnosticsOpt,
+                locationOpt,
+                WellKnownType.System_Runtime_CompilerServices_IgnoresAccessChecksToAttribute,
+                WellKnownMember.System_Runtime_CompilerServices_IgnoresAccessChecksToAttribute__ctor);
+        }
+
         private bool CheckIfAttributeShouldBeEmbedded(DiagnosticBag diagnosticsOpt, Location locationOpt, WellKnownType attributeType, WellKnownMember attributeCtor, WellKnownMember? secondAttributeCtor = null)
         {
             var userDefinedAttribute = GetWellKnownType(attributeType);

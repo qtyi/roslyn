@@ -14,6 +14,7 @@ Imports System.Text
 Imports System.Text.RegularExpressions
 Imports System.Threading
 Imports Microsoft.CodeAnalysis
+Imports Microsoft.CodeAnalysis.Collections
 Imports Microsoft.CodeAnalysis.CommonDiagnosticAnalyzers
 Imports Microsoft.CodeAnalysis.Diagnostics
 Imports Microsoft.CodeAnalysis.Emit
@@ -55,6 +56,51 @@ Namespace Microsoft.CodeAnalysis.VisualBasic.CommandLine.UnitTests
             sdkDirectory = If(sdkDirectory, s_defaultSdkDirectory)
             Return VisualBasicCommandLineParser.Script.Parse(args, baseDirectory, sdkDirectory, additionalReferenceDirectories)
         End Function
+
+        <Fact>
+        Public Sub FriendAccessibleAssemblies_Parsed()
+            Dim dir = Temp.CreateDirectory()
+            Dim source = dir.CreateFile("a.vb").WriteAllText("Class C
+End Class")
+            Dim publicKey = SigningTestHelpers.PublicKey
+
+            Dim args = DefaultParse(
+                {
+                    "/nologo",
+                    "/t:library",
+                    "/friendaccessto:Paul",
+                    "/friendaccessto:""paul, PublicKey=" & AssemblyIdentity.PublicKeyToString(publicKey) & """",
+                    source.Path
+                }, dir.Path)
+
+            args.Errors.Verify()
+            Assert.Equal(2, args.FriendAccessibleAssemblies.Length)
+            Assert.Equal("Paul", args.FriendAccessibleAssemblies(0).Name)
+            Assert.True(args.FriendAccessibleAssemblies(0).PublicKey.IsDefaultOrEmpty)
+            Assert.Equal("paul", args.FriendAccessibleAssemblies(1).Name)
+            Assert.True(ByteSequenceComparer.Equals(publicKey, args.FriendAccessibleAssemblies(1).PublicKey))
+
+            Dim options = args.CompilationOptions.FriendAccessibleAssemblyPublicKeys
+            Assert.Equal(1, options.Count)
+            Dim keys = options("PAUL")
+            Assert.Equal(2, keys.Count)
+            Assert.True(keys.Any(Function(key) key.IsDefaultOrEmpty))
+            Assert.True(keys.Any(Function(key) ByteSequenceComparer.Equals(publicKey, key)))
+        End Sub
+
+        <Fact>
+        Public Sub FriendAccessibleAssemblies_InvalidArguments()
+            Dim dir = Temp.CreateDirectory()
+            Dim source = dir.CreateFile("a.vb").WriteAllText("Class C
+End Class")
+
+            Dim args = DefaultParse(
+                {"/nologo", "/t:library", "/friendaccessto:""Paul, Version=1.0.0.0""", source.Path}, dir.Path)
+
+            Assert.NotEmpty(args.Errors)
+            Assert.Empty(args.FriendAccessibleAssemblies)
+            Assert.Empty(args.CompilationOptions.FriendAccessibleAssemblyPublicKeys)
+        End Sub
 
         <Fact>
         Public Sub SimpleAnalyzerConfig()

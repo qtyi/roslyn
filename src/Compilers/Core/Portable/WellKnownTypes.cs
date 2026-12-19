@@ -301,6 +301,8 @@ namespace Microsoft.CodeAnalysis
         System_InvalidOperationException,
         System_Runtime_CompilerServices_SwitchExpressionException,
 
+        System_Runtime_CompilerServices_IgnoresAccessChecksToAttribute,
+
         NextAvailable,
 
         // Remember to update the AllWellKnownTypes tests when making changes here
@@ -596,7 +598,8 @@ namespace Microsoft.CodeAnalysis
             "System.Threading.CancellationToken",
 
             "System.InvalidOperationException",
-            "System.Runtime.CompilerServices.SwitchExpressionException"
+            "System.Runtime.CompilerServices.SwitchExpressionException",
+            "System.Runtime.CompilerServices.IgnoresAccessChecksToAttribute",
         };
 
         private readonly static Dictionary<string, WellKnownType> s_nameToTypeIdMap = new Dictionary<string, WellKnownType>((int)Count);

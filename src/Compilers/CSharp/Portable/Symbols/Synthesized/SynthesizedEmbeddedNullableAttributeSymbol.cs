@@ -1,4 +1,4 @@
-﻿// Copyright (c) Microsoft.  All Rights Reserved.  Licensed under the Apache License, Version 2.0.  See License.txt in the project root for license information.
+﻿﻿// Copyright (c) Microsoft.  All Rights Reserved.  Licensed under the Apache License, Version 2.0.  See License.txt in the project root for license information.
 
 using Microsoft.Cci;
 using Roslyn.Utilities;
@@ -101,33 +101,31 @@ namespace Microsoft.CodeAnalysis.CSharp.Symbols
             );
         }
 
-        private sealed class SynthesizedEmbeddedAttributeConstructorWithBodySymbol : SynthesizedInstanceConstructor
+    }
+
+    internal sealed class SynthesizedEmbeddedAttributeConstructorWithBodySymbol : SynthesizedInstanceConstructor
+    {
+        private readonly ImmutableArray<ParameterSymbol> _parameters;
+
+        private readonly Action<SyntheticBoundNodeFactory, ArrayBuilder<BoundStatement>, ImmutableArray<ParameterSymbol>> _getConstructorBody;
+
+        internal SynthesizedEmbeddedAttributeConstructorWithBodySymbol(
+            NamedTypeSymbol containingType,
+            Func<MethodSymbol, ImmutableArray<ParameterSymbol>> getParameters,
+            Action<SyntheticBoundNodeFactory, ArrayBuilder<BoundStatement>, ImmutableArray<ParameterSymbol>> getConstructorBody) :
+            base(containingType)
         {
-            private readonly ImmutableArray<ParameterSymbol> _parameters;
-
-            private readonly Action<SyntheticBoundNodeFactory, ArrayBuilder<BoundStatement>, ImmutableArray<ParameterSymbol>> _getConstructorBody;
-
-            internal SynthesizedEmbeddedAttributeConstructorWithBodySymbol(
-                NamedTypeSymbol containingType,
-                Func<MethodSymbol, ImmutableArray<ParameterSymbol>> getParameters,
-                Action<SyntheticBoundNodeFactory, ArrayBuilder<BoundStatement>, ImmutableArray<ParameterSymbol>> getConstructorBody) :
-                base(containingType)
-            {
-                _parameters = getParameters(this);
-                _getConstructorBody = getConstructorBody;
-            }
-
-            public override ImmutableArray<ParameterSymbol> Parameters => _parameters;
-
-            internal override void GenerateMethodBody(TypeCompilationState compilationState, DiagnosticBag diagnostics)
-            {
-                GenerateMethodBodyCore(compilationState, diagnostics);
-            }
-
-            protected override void GenerateMethodBodyStatements(SyntheticBoundNodeFactory factory, ArrayBuilder<BoundStatement> statements, DiagnosticBag diagnostics) => _getConstructorBody(factory, statements, _parameters);
+            _parameters = getParameters(this);
+            _getConstructorBody = getConstructorBody;
         }
 
+        public override ImmutableArray<ParameterSymbol> Parameters => _parameters;
 
+        internal override void GenerateMethodBody(TypeCompilationState compilationState, DiagnosticBag diagnostics)
+        {
+            GenerateMethodBodyCore(compilationState, diagnostics);
+        }
+
+        protected override void GenerateMethodBodyStatements(SyntheticBoundNodeFactory factory, ArrayBuilder<BoundStatement> statements, DiagnosticBag diagnostics) => _getConstructorBody(factory, statements, _parameters);
     }
 }
-

@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Linq;
+using Microsoft.CodeAnalysis.Collections;
 using Microsoft.CodeAnalysis.PooledObjects;
 using Roslyn.Utilities;
 
@@ -179,6 +180,13 @@ namespace Microsoft.CodeAnalysis
         public MetadataImportOptions MetadataImportOptions { get; protected set; }
 
         /// <summary>
+        /// Assemblies whose internal types and members can be accessed by this compilation, mapped to the
+        /// public keys those assemblies are expected to have. An empty public key means that no public key
+        /// was specified for the assembly.
+        /// </summary>
+        public ImmutableDictionary<string, ImmutableHashSet<ImmutableArray<byte>>> FriendAccessibleAssemblyPublicKeys { get; protected set; }
+
+        /// <summary>
         /// Apply additional disambiguation rules during resolution of referenced assemblies.
         /// </summary>
         internal bool ReferencesSupersedeLowerVersions { get; private set; }
@@ -279,6 +287,7 @@ namespace Microsoft.CodeAnalysis
             AssemblyIdentityComparer assemblyIdentityComparer,
             StrongNameProvider strongNameProvider,
             MetadataImportOptions metadataImportOptions,
+            ImmutableDictionary<string, ImmutableHashSet<ImmutableArray<byte>>> friendAccessibleAssemblyPublicKeys,
             bool referencesSupersedeLowerVersions)
         {
             this.OutputKind = outputKind;
@@ -306,6 +315,7 @@ namespace Microsoft.CodeAnalysis
             this.StrongNameProvider = strongNameProvider;
             this.AssemblyIdentityComparer = assemblyIdentityComparer ?? AssemblyIdentityComparer.Default;
             this.MetadataImportOptions = metadataImportOptions;
+            this.FriendAccessibleAssemblyPublicKeys = ToFriendAccessibleAssemblyPublicKeysMap(friendAccessibleAssemblyPublicKeys);
             this.ReferencesSupersedeLowerVersions = referencesSupersedeLowerVersions;
             this.PublicSign = publicSign;
 
@@ -610,6 +620,7 @@ namespace Microsoft.CodeAnalysis
                    this.GeneralDiagnosticOption == other.GeneralDiagnosticOption &&
                    string.Equals(this.MainTypeName, other.MainTypeName, StringComparison.Ordinal) &&
                    this.MetadataImportOptions == other.MetadataImportOptions &&
+                   FriendAccessibleAssemblyPublicKeysEquals(this.FriendAccessibleAssemblyPublicKeys, other.FriendAccessibleAssemblyPublicKeys) &&
                    this.ReferencesSupersedeLowerVersions == other.ReferencesSupersedeLowerVersions &&
                    string.Equals(this.ModuleName, other.ModuleName, StringComparison.Ordinal) &&
                    this.OptimizationLevel == other.OptimizationLevel &&
@@ -631,6 +642,78 @@ namespace Microsoft.CodeAnalysis
 
         public abstract override int GetHashCode();
 
+        /// <summary>
+        /// Creates a normalized map of friend accessible assemblies. Assembly names are compared
+        /// case-insensitively and public keys are compared by content; default and empty keys are
+        /// treated as the same "no key specified" value.
+        /// </summary>
+        internal static ImmutableDictionary<string, ImmutableHashSet<ImmutableArray<byte>>> ToFriendAccessibleAssemblyPublicKeysMap(
+            IEnumerable<KeyValuePair<string, ImmutableHashSet<ImmutableArray<byte>>>> friendAccessibleAssemblyPublicKeys)
+        {
+            var builder = ImmutableDictionary.CreateBuilder<string, ImmutableHashSet<ImmutableArray<byte>>>(CaseInsensitiveComparison.Comparer);
+            if (friendAccessibleAssemblyPublicKeys != null)
+            {
+                foreach (var (name, keys) in friendAccessibleAssemblyPublicKeys)
+                {
+                    var keyBuilder = ImmutableHashSet.CreateBuilder<ImmutableArray<byte>>(ByteSequenceComparer.Instance);
+
+                    if (keys != null)
+                    {
+                        foreach (var key in keys)
+                        {
+                            keyBuilder.Add(key.IsDefault ? ImmutableArray<byte>.Empty : key);
+                        }
+                    }
+
+                    if (builder.TryGetValue(name, out var existingKeys))
+                    {
+                        foreach (var key in existingKeys)
+                        {
+                            keyBuilder.Add(key);
+                        }
+                    }
+
+                    builder[name] = keyBuilder.ToImmutable();
+                }
+            }
+
+            return builder.ToImmutable();
+        }
+
+        private static bool FriendAccessibleAssemblyPublicKeysEquals(
+            ImmutableDictionary<string, ImmutableHashSet<ImmutableArray<byte>>> left,
+            ImmutableDictionary<string, ImmutableHashSet<ImmutableArray<byte>>> right)
+        {
+            if (left.Count != right.Count)
+                return false;
+
+            foreach (var (name, keys) in left)
+            {
+                if (!right.TryGetValue(name, out var otherKeys) || !keys.SetEquals(otherKeys))
+                    return false;
+            }
+
+            return true;
+        }
+
+        private static int GetFriendAccessibleAssemblyPublicKeysHashCode(
+            ImmutableDictionary<string, ImmutableHashSet<ImmutableArray<byte>>> friendAccessibleAssemblyPublicKeys)
+        {
+            var hashCode = 0;
+            foreach (var (name, keys) in friendAccessibleAssemblyPublicKeys)
+            {
+                var keysHashCode = 0;
+                foreach (var key in keys)
+                {
+                    keysHashCode = unchecked(keysHashCode + ByteSequenceComparer.GetHashCode(key));
+                }
+
+                hashCode = unchecked(hashCode + Hash.Combine(CaseInsensitiveComparison.Comparer.GetHashCode(name), keysHashCode));
+            }
+
+            return hashCode;
+        }
+
         protected int GetHashCodeHelper()
         {
             return Hash.Combine(this.CheckOverflow,
@@ -644,6 +727,7 @@ namespace Microsoft.CodeAnalysis
                    Hash.Combine((int)this.GeneralDiagnosticOption,
                    Hash.Combine(this.MainTypeName != null ? StringComparer.Ordinal.GetHashCode(this.MainTypeName) : 0,
                    Hash.Combine((int)this.MetadataImportOptions,
+                   Hash.Combine(GetFriendAccessibleAssemblyPublicKeysHashCode(this.FriendAccessibleAssemblyPublicKeys),
                    Hash.Combine(this.ReferencesSupersedeLowerVersions,
                    Hash.Combine(this.ModuleName != null ? StringComparer.Ordinal.GetHashCode(this.ModuleName) : 0,
                    Hash.Combine((int)this.OptimizationLevel,
@@ -658,7 +742,7 @@ namespace Microsoft.CodeAnalysis
                    Hash.Combine(this.SourceReferenceResolver,
                    Hash.Combine(this.StrongNameProvider,
                    Hash.Combine(this.AssemblyIdentityComparer,
-                   Hash.Combine(this.PublicSign, 0))))))))))))))))))))))))));
+                   Hash.Combine(this.PublicSign, 0)))))))))))))))))))))))))));
         }
 
         public static bool operator ==(CompilationOptions left, CompilationOptions right)
