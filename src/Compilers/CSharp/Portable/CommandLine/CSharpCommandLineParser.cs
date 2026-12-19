@@ -2061,7 +2061,10 @@ namespace Microsoft.CodeAnalysis.CSharp
                     continue;
                 }
 
-                // Allow public key token due to compatibility reasons, but we are not going to use its value.
+                // PublicKeyToken is accepted for compatibility with existing friend-assembly declarations,
+                // but it is deliberately ignored: only the full PublicKey participates in friend access
+                // checks. A specification with PublicKeyToken but no PublicKey therefore behaves like a
+                // friend declaration without a public key constraint.
                 const AssemblyIdentityParts allowedParts = AssemblyIdentityParts.Name | AssemblyIdentityParts.PublicKey | AssemblyIdentityParts.PublicKeyToken;
 
                 if ((parts & ~allowedParts) != 0)

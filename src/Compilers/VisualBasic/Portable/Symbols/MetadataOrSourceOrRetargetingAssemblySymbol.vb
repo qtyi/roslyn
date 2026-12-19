@@ -67,7 +67,9 @@ Namespace Microsoft.CodeAnalysis.VisualBasic.Symbols
                     Debug.Assert(result <> IVTConclusion.NoRelationshipClaimed)
 
                     If result = IVTConclusion.Match Then
-                        ' Note that C# includes  OrElse result = IVTConclusion.OneSignedOneNot
+                        ' Intentional language difference: C# also grants access for
+                        ' IVTConclusion.OneSignedOneNot (see IVFNotBothSigned_CStoCS), while VB keeps its
+                        ' pre-existing, stricter IVT semantics for IVF (see IVFNotBothSigned_VBStoVB).
                         Exit For
                     End If
                 Next

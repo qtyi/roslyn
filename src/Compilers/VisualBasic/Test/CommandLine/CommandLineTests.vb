@@ -95,6 +95,29 @@ End Class")
         End Sub
 
         <Fact>
+        Public Sub FriendAccessibleAssemblies_PublicKeyTokenAllowed()
+            Dim dir = Temp.CreateDirectory()
+            Dim source = dir.CreateFile("a.vb").WriteAllText("Class C
+End Class")
+
+            Dim args = DefaultParse(
+                {"/nologo", "/t:library", "/friendaccessto:""Paul, PublicKeyToken=ce65828c82a341f2""", source.Path}, dir.Path)
+
+            args.Errors.Verify()
+            Assert.Equal(1, args.FriendAccessibleAssemblies.Length)
+            Assert.Equal("Paul", args.FriendAccessibleAssemblies(0).Name)
+            Assert.True(args.FriendAccessibleAssemblies(0).PublicKey.IsDefaultOrEmpty)
+
+            ' PublicKeyToken is accepted for compatibility only and is deliberately ignored:
+            ' a token-only specification has no public key constraint.
+            Dim options = args.CompilationOptions.FriendAccessibleAssemblyPublicKeys
+            Assert.Equal(1, options.Count)
+            Assert.True(options.ContainsKey("PAUL"))
+            Assert.Equal(1, options("PAUL").Count)
+            Assert.Contains(options("PAUL"), Function(key) key.IsDefaultOrEmpty)
+        End Sub
+
+        <Fact>
         Public Sub FriendAccessibleAssemblies_InvalidArguments()
             Dim dir = Temp.CreateDirectory()
             Dim source = dir.CreateFile("a.vb").WriteAllText("Class C

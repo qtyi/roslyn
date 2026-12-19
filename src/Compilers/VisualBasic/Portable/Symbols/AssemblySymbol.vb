@@ -800,7 +800,9 @@ Namespace Microsoft.CodeAnalysis.VisualBasic.Symbols
                         Dim conclusion As IVTConclusion = Me.Identity.PerformIVFCheck(publicKey, key)
                         Debug.Assert(conclusion <> IVTConclusion.NoRelationshipClaimed)
                         If conclusion = IVTConclusion.Match Then
-                            ' Note that C# includes  OrElse conclusion = IVTConclusion.OneSignedOneNot
+                            ' Intentional language difference: C# also grants access for
+                            ' IVTConclusion.OneSignedOneNot (see IVFNotBothSigned_CStoCS), while VB keeps its
+                            ' pre-existing, stricter IVT semantics for IVF (see IVFNotBothSigned_VBStoVB).
                             Return True
                         End If
                     Next

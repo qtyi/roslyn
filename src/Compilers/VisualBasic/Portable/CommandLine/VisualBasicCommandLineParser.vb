@@ -1736,7 +1736,10 @@ lVbRuntimePlus:
                     Continue For
                 End If
 
-                ' Allow public key token due to compatibility reasons, but we are not going to use its value.
+                ' PublicKeyToken is accepted for compatibility with existing friend-assembly declarations,
+                ' but it is deliberately ignored: only the full PublicKey participates in friend access
+                ' checks. A specification with PublicKeyToken but no PublicKey therefore behaves like a
+                ' friend declaration without a public key constraint.
                 Const allowedParts As AssemblyIdentityParts = AssemblyIdentityParts.Name Or AssemblyIdentityParts.PublicKey Or AssemblyIdentityParts.PublicKeyToken
 
                 If (parts And Not allowedParts) <> 0 Then

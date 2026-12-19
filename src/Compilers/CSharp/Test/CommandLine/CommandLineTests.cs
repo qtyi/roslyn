@@ -181,6 +181,14 @@ namespace Microsoft.CodeAnalysis.CSharp.CommandLine.UnitTests
             Assert.Equal(1, args.FriendAccessibleAssemblies.Length);
             Assert.Equal("Paul", args.FriendAccessibleAssemblies[0].Name);
             Assert.True(args.FriendAccessibleAssemblies[0].PublicKey.IsDefaultOrEmpty);
+
+            // PublicKeyToken is accepted for compatibility only and is deliberately ignored:
+            // a token-only specification has no public key constraint.
+            var options = args.CompilationOptions.FriendAccessibleAssemblyPublicKeys;
+            Assert.Equal(1, options.Count);
+            var keys = options["PAUL"];
+            Assert.Equal(1, keys.Count);
+            Assert.Contains(keys, key => key.IsDefaultOrEmpty);
         }
 
         [Fact]
