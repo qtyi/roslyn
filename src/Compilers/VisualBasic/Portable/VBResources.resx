@@ -5662,4 +5662,7 @@
   <data name="ERR_DoNotUseCompilerFeatureRequired" xml:space="preserve">
     <value>'System.Runtime.CompilerServices.CompilerFeatureRequiredAttribute' is reserved for compiler usage only.</value>
   </data>
+  <data name="ERR_FriendRefNotEqualToOrigin" xml:space="preserve">
+    <value>Friend access was granted by '{0}', but the public key of the granting assembly ('{1}') does not match that specified by the /friendaccessto command-line argument.</value>
+  </data>
 </root>

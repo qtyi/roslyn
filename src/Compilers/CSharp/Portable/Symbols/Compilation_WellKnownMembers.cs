@@ -614,6 +614,13 @@ namespace Microsoft.CodeAnalysis.CSharp
                         WellKnownType.System_Runtime_CompilerServices_LifetimeAnnotationAttribute,
                         WellKnownMember.System_Runtime_CompilerServices_LifetimeAnnotationAttribute__ctor);
 
+                case EmbeddableAttributes.IgnoresAccessChecksToAttribute:
+                    return CheckIfAttributeShouldBeEmbedded(
+                        diagnosticsOpt,
+                        locationOpt,
+                        WellKnownType.System_Runtime_CompilerServices_IgnoresAccessChecksToAttribute,
+                        WellKnownMember.System_Runtime_CompilerServices_IgnoresAccessChecksToAttribute__ctor);
+
                 default:
                     throw ExceptionUtilities.UnexpectedValue(attribute);
             }
