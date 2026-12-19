@@ -379,7 +379,12 @@ namespace Microsoft.CodeAnalysis.CSharp.Emit
 
         internal override IEnumerable<Cci.INamespaceTypeDefinition> GetTopLevelTypesCore(CodeAnalysis.Emit.EmitContext context)
         {
-            foreach (var type in GetAdditionalTopLevelTypes())
+            foreach (var type in GetAdditionalTopLevelTypes(context.Diagnostics))
+            {
+                yield return type;
+            }
+
+            foreach (var type in GetEmbeddedTypes(context.Diagnostics))
             {
                 yield return type;
             }
@@ -406,7 +411,12 @@ namespace Microsoft.CodeAnalysis.CSharp.Emit
             }
         }
 
-        internal virtual ImmutableArray<NamedTypeSymbol> GetAdditionalTopLevelTypes()
+        internal virtual ImmutableArray<NamedTypeSymbol> GetAdditionalTopLevelTypes(DiagnosticBag diagnostics)
+        {
+            return ImmutableArray<NamedTypeSymbol>.Empty;
+        }
+
+        internal virtual ImmutableArray<NamedTypeSymbol> GetEmbeddedTypes(DiagnosticBag diagnostics)
         {
             return ImmutableArray<NamedTypeSymbol>.Empty;
         }
@@ -1385,6 +1395,10 @@ namespace Microsoft.CodeAnalysis.CSharp.Emit
         protected override Cci.IMethodDefinition CreatePrivateImplementationDetailsStaticConstructor(PrivateImplementationDetails details, SyntaxNode syntaxOpt, DiagnosticBag diagnostics)
         {
             return new SynthesizedPrivateImplementationDetailsStaticConstructor(SourceModule, details, GetUntranslatedSpecialType(SpecialType.System_Void, syntaxOpt, diagnostics));
+        }
+        internal bool ShouldEmitIgnoresAccessChecksToAttribute()
+        {
+            return Compilation.SourceAssembly.ImportsInternals;
         }
     }
 }

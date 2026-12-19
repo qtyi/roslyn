@@ -25,6 +25,9 @@ namespace Roslyn.Test.Utilities
         internal const string TestContainerName = "RoslynTestContainer";
 
         internal static readonly ImmutableArray<byte> PublicKey = ImmutableArray.Create(TestResources.General.snPublicKey);
+        internal static readonly ImmutableArray<byte> PublicKey2 = ImmutableArray.Create(TestResources.General.snPublicKey2);
+
+        internal static readonly StrongNameProvider s_defaultDesktopProvider = new VirtualizedStrongNameProvider(ImmutableArray<string>.Empty);
 
         // Modifies machine wide state.
         internal unsafe static void InstallKey()

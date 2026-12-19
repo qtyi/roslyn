@@ -741,7 +741,7 @@ namespace Microsoft.CodeAnalysis
             yield return str.Substring(nextPiece);
         }
 
-        private static readonly char[] s_pathSeparators = { ';', ',' };
+        internal static readonly char[] s_pathSeparators = { ';', ',' };
         private static readonly char[] s_wildcards = new[] { '*', '?' };
 
         internal static IEnumerable<string> ParseSeparatedPaths(string str)

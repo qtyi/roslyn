@@ -900,3 +900,13 @@ virtual Microsoft.CodeAnalysis.Semantics.OperationVisitor<TArgument, TResult>.Vi
 virtual Microsoft.CodeAnalysis.Semantics.OperationVisitor<TArgument, TResult>.VisitWhileUntilLoopStatement(Microsoft.CodeAnalysis.Semantics.IWhileUntilLoopStatement operation, TArgument argument) -> TResult
 virtual Microsoft.CodeAnalysis.Semantics.OperationVisitor<TArgument, TResult>.VisitWithStatement(Microsoft.CodeAnalysis.Semantics.IWithStatement operation, TArgument argument) -> TResult
 virtual Microsoft.CodeAnalysis.Semantics.OperationVisitor<TArgument, TResult>.VisitYieldBreakStatement(Microsoft.CodeAnalysis.Semantics.IReturnStatement operation, TArgument argument) -> TResult
+Microsoft.CodeAnalysis.CommandLineArguments.FriendAccessibleAssemblies.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.CommandLineAssemblyIdentity>
+Microsoft.CodeAnalysis.CommandLineAssemblyIdentity
+Microsoft.CodeAnalysis.CommandLineAssemblyIdentity.CommandLineAssemblyIdentity() -> void
+Microsoft.CodeAnalysis.CommandLineAssemblyIdentity.CommandLineAssemblyIdentity(string name, System.Collections.Immutable.ImmutableArray<byte> publicKey) -> void
+Microsoft.CodeAnalysis.CommandLineAssemblyIdentity.Equals(Microsoft.CodeAnalysis.CommandLineAssemblyIdentity other) -> bool
+Microsoft.CodeAnalysis.CommandLineAssemblyIdentity.Name.get -> string
+Microsoft.CodeAnalysis.CommandLineAssemblyIdentity.PublicKey.get -> System.Collections.Immutable.ImmutableArray<byte>
+Microsoft.CodeAnalysis.CompilationOptions.FriendAccessibleAssemblyPublicKeys.get -> System.Collections.Immutable.ImmutableDictionary<string, System.Collections.Immutable.ImmutableHashSet<System.Collections.Immutable.ImmutableArray<byte>>>
+override Microsoft.CodeAnalysis.CommandLineAssemblyIdentity.Equals(object obj) -> bool
+override Microsoft.CodeAnalysis.CommandLineAssemblyIdentity.GetHashCode() -> int

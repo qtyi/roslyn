@@ -61,7 +61,8 @@ namespace Microsoft.CodeAnalysis.CSharp
             MetadataReferenceResolver metadataReferenceResolver = null,
             AssemblyIdentityComparer assemblyIdentityComparer = null,
             StrongNameProvider strongNameProvider = null,
-            bool publicSign = false)
+            bool publicSign = false,
+            IEnumerable<KeyValuePair<string, ImmutableHashSet<ImmutableArray<byte>>>> friendAccessibleAssemblyPublicKeys = null)
             : this(outputKind, reportSuppressedDiagnostics, moduleName, mainTypeName, scriptClassName,
                    usings, optimizationLevel, checkOverflow, allowUnsafe,
                    cryptoKeyContainer, cryptoKeyFile, cryptoPublicKey, delaySign, platform,
@@ -75,6 +76,7 @@ namespace Microsoft.CodeAnalysis.CSharp
                    assemblyIdentityComparer: assemblyIdentityComparer,
                    strongNameProvider: strongNameProvider,
                    metadataImportOptions: MetadataImportOptions.Public,
+                   friendAccessibleAssemblyPublicKeys: friendAccessibleAssemblyPublicKeys,
                    referencesSupersedeLowerVersions: false,
                    publicSign: publicSign,
                    topLevelBinderFlags: BinderFlags.None)
@@ -110,6 +112,7 @@ namespace Microsoft.CodeAnalysis.CSharp
             AssemblyIdentityComparer assemblyIdentityComparer,
             StrongNameProvider strongNameProvider,
             MetadataImportOptions metadataImportOptions,
+            IEnumerable<KeyValuePair<string, ImmutableHashSet<ImmutableArray<byte>>>> friendAccessibleAssemblyPublicKeys,
             bool referencesSupersedeLowerVersions,
             bool publicSign,
             BinderFlags topLevelBinderFlags)
@@ -118,7 +121,7 @@ namespace Microsoft.CodeAnalysis.CSharp
                    platform, generalDiagnosticOption, warningLevel, specificDiagnosticOptions.ToImmutableDictionaryOrEmpty(),
                    concurrentBuild, deterministic, currentLocalTime, debugPlusMode, xmlReferenceResolver,
                    sourceReferenceResolver, metadataReferenceResolver, assemblyIdentityComparer,
-                   strongNameProvider, metadataImportOptions, referencesSupersedeLowerVersions)
+                   strongNameProvider, metadataImportOptions, ToFriendAccessibleAssemblyPublicKeysMap(friendAccessibleAssemblyPublicKeys), referencesSupersedeLowerVersions)
         {
             this.Usings = usings.AsImmutableOrEmpty();
             this.AllowUnsafe = allowUnsafe;
@@ -152,6 +155,7 @@ namespace Microsoft.CodeAnalysis.CSharp
             assemblyIdentityComparer: other.AssemblyIdentityComparer,
             strongNameProvider: other.StrongNameProvider,
             metadataImportOptions: other.MetadataImportOptions,
+            friendAccessibleAssemblyPublicKeys: other.FriendAccessibleAssemblyPublicKeys,
             referencesSupersedeLowerVersions: other.ReferencesSupersedeLowerVersions,
             reportSuppressedDiagnostics: other.ReportSuppressedDiagnostics,
             publicSign: other.PublicSign,
@@ -421,6 +425,9 @@ namespace Microsoft.CodeAnalysis.CSharp
 
             return new CSharpCompilationOptions(this) { DebugPlusMode_internal_protected_set = debugPlusMode };
         }
+
+        internal CSharpCompilationOptions WithFriendAccessibleAssemblyPublicKeys(IEnumerable<KeyValuePair<string, ImmutableHashSet<ImmutableArray<byte>>>> value) =>
+            new CSharpCompilationOptions(this) { FriendAccessibleAssemblyPublicKeys = ToFriendAccessibleAssemblyPublicKeysMap(value) };
 
         internal new CSharpCompilationOptions WithMetadataImportOptions(MetadataImportOptions value)
         {
@@ -788,6 +795,7 @@ namespace Microsoft.CodeAnalysis.CSharp
                    assemblyIdentityComparer: assemblyIdentityComparer,
                    strongNameProvider: strongNameProvider,
                    metadataImportOptions: MetadataImportOptions.Public,
+                   friendAccessibleAssemblyPublicKeys: null,
                    referencesSupersedeLowerVersions: false,
                    publicSign: false,
                    topLevelBinderFlags: BinderFlags.None)
