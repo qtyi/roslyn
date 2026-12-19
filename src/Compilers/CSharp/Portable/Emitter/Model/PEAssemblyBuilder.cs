@@ -1,4 +1,4 @@
-﻿// Copyright (c) Microsoft.  All Rights Reserved.  Licensed under the Apache License, Version 2.0.  See License.txt in the project root for license information.
+// Copyright (c) Microsoft.  All Rights Reserved.  Licensed under the Apache License, Version 2.0.  See License.txt in the project root for license information.
 
 using System;
 using System.Collections.Generic;
@@ -26,6 +26,7 @@ namespace Microsoft.CodeAnalysis.CSharp.Emit
         private SynthesizedEmbeddedAttributeSymbol _lazyIsByRefLikeAttribute;
         private SynthesizedEmbeddedAttributeSymbol _lazyIsUnmanagedAttribute;
         private SynthesizedEmbeddedAttributeSymbol _lazyNullableAttribute;
+        private SynthesizedEmbeddedAttributeSymbol _lazyIgnoresAccessChecksToAttribute;
 
         /// <summary>
         /// The behavior of the C# command-line compiler is as follows:
@@ -99,6 +100,11 @@ namespace Microsoft.CodeAnalysis.CSharp.Emit
             if ((object)_lazyNullableAttribute != null)
             {
                 builder.Add(_lazyNullableAttribute);
+            }
+
+            if ((object)_lazyIgnoresAccessChecksToAttribute != null)
+            {
+                builder.Add(_lazyIgnoresAccessChecksToAttribute);
             }
 
             return builder.ToImmutableAndFree();
@@ -211,6 +217,19 @@ namespace Microsoft.CodeAnalysis.CSharp.Emit
             return base.SynthesizeNullableAttribute(member, arguments);
         }
 
+        internal override SynthesizedAttributeData SynthesizeIgnoresAccessChecksToAttribute(ImmutableArray<TypedConstant> arguments)
+        {
+            if ((object)_lazyIgnoresAccessChecksToAttribute != null)
+            {
+                return new SynthesizedAttributeData(
+                    _lazyIgnoresAccessChecksToAttribute.Constructors[0],
+                    arguments,
+                    ImmutableArray<KeyValuePair<string, TypedConstant>>.Empty);
+            }
+
+            return base.SynthesizeIgnoresAccessChecksToAttribute(arguments);
+        }
+
         protected override SynthesizedAttributeData TrySynthesizeIsReadOnlyAttribute()
         {
             if ((object)_lazyIsReadOnlyAttribute != null)
@@ -292,6 +311,15 @@ namespace Microsoft.CodeAnalysis.CSharp.Emit
                     AttributeDescription.NullableAttribute,
                     GetNullableAttributeConstructors);
             }
+
+            if (ShouldEmitIgnoresAccessChecksToAttribute() &&
+                Compilation.CheckIfIgnoresAccessChecksToAttributeShouldBeEmbedded(diagnostics, Location.None))
+            {
+                CreateEmbeddedAttributeItselfIfNeeded(diagnostics);
+                CreateEmbeddedIgnoresAccessChecksToAttributeIfNeeded(
+                    ref _lazyIgnoresAccessChecksToAttribute,
+                    diagnostics);
+            }
         }
 
         private void CreateEmbeddedAttributeItselfIfNeeded(DiagnosticBag diagnostics)
@@ -310,16 +338,31 @@ namespace Microsoft.CodeAnalysis.CSharp.Emit
         {
             if ((object)symbol == null)
             {
-                var attributeMetadataName = MetadataTypeName.FromFullName(description.FullName);
-                var userDefinedAttribute = _sourceAssembly.SourceModule.LookupTopLevelMetadataType(ref attributeMetadataName);
-                Debug.Assert((object)userDefinedAttribute.ContainingModule == _sourceAssembly.SourceModule);
-
-                if (!(userDefinedAttribute is MissingMetadataTypeSymbol))
-                {
-                    diagnostics.Add(ErrorCode.ERR_TypeReserved, userDefinedAttribute.Locations[0], description.FullName);
-                }
-
+                AddDiagnosticsForExistingAttribute(description, diagnostics);
                 symbol = new SynthesizedEmbeddedAttributeSymbol(description, _sourceAssembly.DeclaringCompilation, getConstructors, diagnostics);
+            }
+        }
+
+        private void CreateEmbeddedIgnoresAccessChecksToAttributeIfNeeded(
+            ref SynthesizedEmbeddedAttributeSymbol symbol,
+            DiagnosticBag diagnostics)
+        {
+            if ((object)symbol == null)
+            {
+                AddDiagnosticsForExistingAttribute(AttributeDescription.IgnoresAccessChecksToAttribute, diagnostics);
+                symbol = new SynthesizedEmbeddedIgnoresAccessChecksToAttributeSymbol(_sourceAssembly.DeclaringCompilation, diagnostics);
+            }
+        }
+
+        private void AddDiagnosticsForExistingAttribute(AttributeDescription description, DiagnosticBag diagnostics)
+        {
+            var attributeMetadataName = MetadataTypeName.FromFullName(description.FullName);
+            var userDefinedAttribute = _sourceAssembly.SourceModule.LookupTopLevelMetadataType(ref attributeMetadataName);
+            Debug.Assert((object)userDefinedAttribute.ContainingModule == _sourceAssembly.SourceModule);
+
+            if (!(userDefinedAttribute is MissingMetadataTypeSymbol))
+            {
+                diagnostics.Add(ErrorCode.ERR_TypeReserved, userDefinedAttribute.Locations[0], description.FullName);
             }
         }
 

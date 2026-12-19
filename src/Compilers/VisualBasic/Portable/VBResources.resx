@@ -5537,4 +5537,6 @@
   <data name="FEATURE_UnconstrainedTypeParameterInConditional" xml:space="preserve">
     <value>unconstrained type parameters in binary conditional expressions</value>
   </data>
-</root>
+  <data name="ERR_FriendRefNotEqualToOrigin" xml:space="preserve">
+    <value>Friend access was granted by '{0}', but the public key of the granting assembly ('{1}') does not match that specified by the /friendaccessto command-line argument.</value>
+  </data></root>

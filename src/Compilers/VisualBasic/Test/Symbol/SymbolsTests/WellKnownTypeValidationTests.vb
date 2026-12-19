@@ -663,7 +663,8 @@ End Namespace
                          WellKnownMember.System_Runtime_CompilerServices_AsyncIteratorMethodBuilder__Complete,
                          WellKnownMember.System_Runtime_CompilerServices_AsyncIteratorMethodBuilder__Create,
                          WellKnownMember.System_Runtime_CompilerServices_AsyncIteratorMethodBuilder__MoveNext_T,
-                         WellKnownMember.System_Runtime_CompilerServices_AsyncStateMachineAttribute__ctor
+                         WellKnownMember.System_Runtime_CompilerServices_AsyncStateMachineAttribute__ctor,
+                         WellKnownMember.System_Runtime_CompilerServices_IgnoresAccessChecksToAttribute__ctor
                         ' Not available yet, but will be in upcoming release.
                         Continue For
                     Case WellKnownMember.Microsoft_CodeAnalysis_Runtime_Instrumentation__CreatePayloadForMethodsSpanningSingleFile,
@@ -797,7 +798,8 @@ End Namespace
                          WellKnownMember.System_Runtime_CompilerServices_AsyncIteratorMethodBuilder__Complete,
                          WellKnownMember.System_Runtime_CompilerServices_AsyncIteratorMethodBuilder__Create,
                          WellKnownMember.System_Runtime_CompilerServices_AsyncIteratorMethodBuilder__MoveNext_T,
-                         WellKnownMember.System_Runtime_CompilerServices_AsyncStateMachineAttribute__ctor
+                         WellKnownMember.System_Runtime_CompilerServices_AsyncStateMachineAttribute__ctor,
+                         WellKnownMember.System_Runtime_CompilerServices_IgnoresAccessChecksToAttribute__ctor
                         ' Not available yet, but will be in upcoming release.
                         Continue For
                     Case WellKnownMember.Microsoft_CodeAnalysis_Runtime_Instrumentation__CreatePayloadForMethodsSpanningSingleFile,
