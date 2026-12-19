@@ -1,4 +1,4 @@
-﻿// Licensed to the .NET Foundation under one or more agreements.
+// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for more information.
 
@@ -332,6 +332,7 @@ public struct StructWithValue
                 assemblyIdentityComparer: null,
                 strongNameProvider: null,
                 metadataImportOptions: MetadataImportOptions.Public,
+                friendAccessibleAssemblyPublicKeys: null,
                 referencesSupersedeLowerVersions: false,
                 publicSign: false,
                 topLevelBinderFlags: BinderFlags.None,

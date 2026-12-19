@@ -1,4 +1,4 @@
-﻿// Licensed to the .NET Foundation under one or more agreements.
+// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for more information.
 
@@ -589,7 +589,9 @@ namespace Microsoft.CodeAnalysis
 
         System_Collections_Generic_List_T__ToArray,
 
-        Count
+        System_Runtime_CompilerServices_IgnoresAccessChecksToAttribute__ctor,
+
+        Count,
 
         // Remember to update the AllWellKnownTypeMembers tests when making changes here
     }
