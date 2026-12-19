@@ -593,7 +593,8 @@ End Namespace
                          WellKnownMember.System_Span_T__get_Length,
                          WellKnownMember.System_ReadOnlySpan_T__ctor,
                          WellKnownMember.System_ReadOnlySpan_T__get_Item,
-                         WellKnownMember.System_ReadOnlySpan_T__get_Length
+                         WellKnownMember.System_ReadOnlySpan_T__get_Length,
+                         WellKnownMember.System_Runtime_CompilerServices_IgnoresAccessChecksToAttribute__ctor
                         ' Not available yet, but will be in upcoming release.
                         Continue For
                     Case WellKnownMember.Microsoft_CodeAnalysis_Runtime_Instrumentation__CreatePayloadForMethodsSpanningSingleFile,
@@ -683,7 +684,8 @@ End Namespace
                          WellKnownMember.System_Span_T__get_Length,
                          WellKnownMember.System_ReadOnlySpan_T__ctor,
                          WellKnownMember.System_ReadOnlySpan_T__get_Item,
-                         WellKnownMember.System_ReadOnlySpan_T__get_Length
+                         WellKnownMember.System_ReadOnlySpan_T__get_Length,
+                         WellKnownMember.System_Runtime_CompilerServices_IgnoresAccessChecksToAttribute__ctor
                         ' Not available yet, but will be in upcoming release.
                         Continue For
                     Case WellKnownMember.Microsoft_CodeAnalysis_Runtime_Instrumentation__CreatePayloadForMethodsSpanningSingleFile,

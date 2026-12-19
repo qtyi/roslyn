@@ -378,6 +378,10 @@ Namespace Microsoft.CodeAnalysis.VisualBasic.Symbols
         ''' <remarks></remarks>
         Friend MustOverride Function GetInternalsVisibleToPublicKeys(simpleName As String) As IEnumerable(Of ImmutableArray(Of Byte))
 
+        Friend MustOverride Function GetFriendAccessibleAssemblyPublicKeys(simpleName As String) As IEnumerable(Of ImmutableArray(Of Byte))
+
+        Friend MustOverride Function GetFriendAccessibleAssemblyNames() As IEnumerable(Of String)
+
         Friend MustOverride Function AreInternalsVisibleToThisAssembly(other As AssemblySymbol) As Boolean
 
         ''' <summary>
@@ -579,7 +583,8 @@ Namespace Microsoft.CodeAnalysis.VisualBasic.Symbols
         Protected Enum IVTConclusion
             Match
             OneSignedOneNot
-            PublicKeyDoesntMatch
+            WantingPublicKeyDoesntMatch
+            GrantingPublicKeyDoesntMatch
             NoRelationshipClaimed
         End Enum
 
@@ -604,7 +609,7 @@ Namespace Microsoft.CodeAnalysis.VisualBasic.Symbols
                     'we are not signed, therefore the other assembly shouldn't be signed
                     result = If(otherIdentity.IsStrongName, IVTConclusion.OneSignedOneNot, IVTConclusion.Match)
                 ElseIf Me.PublicKey.IsDefaultOrEmpty Then
-                    result = IVTConclusion.PublicKeyDoesntMatch
+                    result = IVTConclusion.WantingPublicKeyDoesntMatch
                 Else
                     ' key is NullOrEmpty, Me.PublicKey is not.
                     result = IVTConclusion.NoRelationshipClaimed
@@ -612,10 +617,39 @@ Namespace Microsoft.CodeAnalysis.VisualBasic.Symbols
             ElseIf ByteSequenceComparer.Equals(key, Me.PublicKey) Then
                 result = If(otherIdentity.IsStrongName, IVTConclusion.Match, IVTConclusion.OneSignedOneNot)
             Else
-                result = IVTConclusion.PublicKeyDoesntMatch
+                result = IVTConclusion.WantingPublicKeyDoesntMatch
             End If
 
             Return result
+        End Function
+
+        Protected Function PerformIVFCheck(key As ImmutableArray(Of Byte), otherIdentity As AssemblyIdentity) As IVTConclusion
+            ' This is the IVF counterpart of PerformIVTCheck. "Me" is the assembly wanting access
+            ' (WantingAssembly) and otherIdentity is the assembly granting access (GrantingAssembly).
+            ' WantingAssembly has named GrantingAssembly via /friendaccessto, using the public key in key.
+            '
+            ' q1) Is GrantingAssembly strong-named?
+            ' q2) Did WantingAssembly name GrantingAssembly as a friend via a strong name?
+            ' q3) Is WantingAssembly strong-named?
+            ' q4) Does WantingAssembly give a strong-name for GrantingAssembly that matches our strong name?
+
+            Dim q1 As Boolean = otherIdentity.IsStrongName
+            Dim q2 As Boolean = Not key.IsDefaultOrEmpty
+            Dim q3 As Boolean = Not Me.PublicKey.IsDefaultOrEmpty
+            Dim q4 As Boolean = q1 AndAlso q2 AndAlso ByteSequenceComparer.Equals(key, otherIdentity.PublicKey)
+
+            ' Cases 2, 4, 7 and 8:
+            If q2 AndAlso Not q4 Then
+                Return IVTConclusion.GrantingPublicKeyDoesntMatch
+            End If
+
+            ' Case 9:
+            If Not q1 AndAlso q3 Then
+                Return IVTConclusion.OneSignedOneNot
+            End If
+
+            ' Cases 1, 3, 5, 6 and 10:
+            Return IVTConclusion.Match
         End Function
 
         Friend Function IsValidWellKnownType(result As NamedTypeSymbol) As Boolean
@@ -647,9 +681,18 @@ Namespace Microsoft.CodeAnalysis.VisualBasic.Symbols
                 Return False
             End If
 
+            ' NOTE: Check if any [InternalsVisibleTo] attribute in this assembly matches wantingAssembly.
             Dim myKeys = Me.GetInternalsVisibleToPublicKeys(assembly.Identity.Name)
             For Each key In myKeys
                 If assembly.PerformIVTCheck(key, Me.Identity) = IVTConclusion.Match Then
+                    Return True
+                End If
+            Next
+
+            ' NOTE: Check if any friend accessible assembly, if wantingAssembly is a source assembly, matches this assembly.
+            Dim friendKeys = assembly.GetFriendAccessibleAssemblyPublicKeys(Me.Name)
+            For Each key In friendKeys
+                If assembly.PerformIVFCheck(key, Me.Identity) = IVTConclusion.Match Then
                     Return True
                 End If
             Next
@@ -685,6 +728,14 @@ Namespace Microsoft.CodeAnalysis.VisualBasic.Symbols
 
         Public Overrides Function Accept(Of TResult)(visitor As VisualBasicSymbolVisitor(Of TResult)) As TResult
             Return visitor.VisitAssembly(Me)
+        End Function
+
+        Private Function IAssemblySymbolInternal_GetFriendAccessibleAssemblyPublicKeys(simpleName As String) As IEnumerable(Of ImmutableArray(Of Byte)) Implements IAssemblySymbolInternal.GetFriendAccessibleAssemblyPublicKeys
+            Return GetFriendAccessibleAssemblyPublicKeys(simpleName)
+        End Function
+
+        Private Function IAssemblySymbolInternal_GetFriendAccessibleAssemblyNames() As IEnumerable(Of String) Implements IAssemblySymbolInternal.GetFriendAccessibleAssemblyNames
+            Return GetFriendAccessibleAssemblyNames()
         End Function
 
 #End Region
