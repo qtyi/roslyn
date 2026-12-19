@@ -37,6 +37,7 @@ namespace Microsoft.CodeAnalysis.CSharp.Emit
         private SynthesizedEmbeddedNullableAttributeSymbol _lazyNullableAttribute;
         private SynthesizedEmbeddedNullableContextAttributeSymbol _lazyNullableContextAttribute;
         private SynthesizedEmbeddedNullablePublicOnlyAttributeSymbol _lazyNullablePublicOnlyAttribute;
+        private SynthesizedEmbeddedIgnoresAccessChecksToAttributeSymbol _lazyIgnoresAccessChecksToAttribute;
 
         /// <summary>
         /// The behavior of the C# command-line compiler is as follows:
@@ -94,6 +95,7 @@ namespace Microsoft.CodeAnalysis.CSharp.Emit
             builder.AddIfNotNull(_lazyNullableAttribute);
             builder.AddIfNotNull(_lazyNullableContextAttribute);
             builder.AddIfNotNull(_lazyNullablePublicOnlyAttribute);
+            builder.AddIfNotNull(_lazyIgnoresAccessChecksToAttribute);
 
             return builder.ToImmutableAndFree();
         }
@@ -231,6 +233,19 @@ namespace Microsoft.CodeAnalysis.CSharp.Emit
             return base.SynthesizeNullablePublicOnlyAttribute(arguments);
         }
 
+        internal override SynthesizedAttributeData SynthesizeIgnoresAccessChecksToAttribute(ImmutableArray<TypedConstant> arguments)
+        {
+            if ((object)_lazyIgnoresAccessChecksToAttribute != null)
+            {
+                return new SynthesizedAttributeData(
+                    _lazyIgnoresAccessChecksToAttribute.Constructors[0],
+                    arguments,
+                    ImmutableArray<KeyValuePair<string, TypedConstant>>.Empty);
+            }
+
+            return base.SynthesizeIgnoresAccessChecksToAttribute(arguments);
+        }
+
         protected override SynthesizedAttributeData TrySynthesizeIsReadOnlyAttribute()
         {
             if ((object)_lazyIsReadOnlyAttribute != null)
@@ -279,7 +294,14 @@ namespace Microsoft.CodeAnalysis.CSharp.Emit
             {
                 needsAttributes |= EmbeddableAttributes.NullablePublicOnlyAttribute;
             }
-            else if (needsAttributes == 0)
+
+            if (ShouldEmitIgnoresAccessChecksToAttribute() &&
+                Compilation.CheckIfAttributeShouldBeEmbedded(EmbeddableAttributes.IgnoresAccessChecksToAttribute, diagnostics, Location.None))
+            {
+                needsAttributes |= EmbeddableAttributes.IgnoresAccessChecksToAttribute;
+            }
+
+            if (needsAttributes == 0)
             {
                 return;
             }
@@ -345,6 +367,15 @@ namespace Microsoft.CodeAnalysis.CSharp.Emit
                     AttributeDescription.NullablePublicOnlyAttribute,
                     CreateNullablePublicOnlyAttributeSymbol);
             }
+
+            if ((needsAttributes & EmbeddableAttributes.IgnoresAccessChecksToAttribute) != 0)
+            {
+                CreateAttributeIfNeeded(
+                    ref _lazyIgnoresAccessChecksToAttribute,
+                    diagnostics,
+                    AttributeDescription.IgnoresAccessChecksToAttribute,
+                    CreateIgnoresAccessChecksToAttributeSymbol);
+            }
         }
 
         private SynthesizedEmbeddedAttributeSymbol CreateParameterlessEmbeddedAttributeSymbol(string name, NamespaceSymbol containingNamespace, DiagnosticBag diagnostics)
@@ -377,6 +408,14 @@ namespace Microsoft.CodeAnalysis.CSharp.Emit
                     SourceModule,
                     GetWellKnownType(WellKnownType.System_Attribute, diagnostics),
                     GetSpecialType(SpecialType.System_Boolean, diagnostics));
+
+        private SynthesizedEmbeddedIgnoresAccessChecksToAttributeSymbol CreateIgnoresAccessChecksToAttributeSymbol(string name, NamespaceSymbol containingNamespace, DiagnosticBag diagnostics)
+            => new SynthesizedEmbeddedIgnoresAccessChecksToAttributeSymbol(
+                    name,
+                    containingNamespace,
+                    SourceModule,
+                    GetWellKnownType(WellKnownType.System_Attribute, diagnostics),
+                    GetSpecialType(SpecialType.System_String, diagnostics));
 
         private void CreateAttributeIfNeeded<T>(
             ref T symbol,
