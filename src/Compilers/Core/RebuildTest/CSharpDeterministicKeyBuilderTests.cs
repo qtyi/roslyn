@@ -49,6 +49,9 @@ namespace Microsoft.CodeAnalysis.Rebuild.UnitTests
 
         protected override CSharpCompilationOptions GetCompilationOptions() => Options;
 
+        protected override CSharpCompilationOptions WithFriendAccessibleAssemblyPublicKeys(params (string, ImmutableArray<byte>)[] identities)
+            => Options.WithFriendAccessibleAssemblyPublicKeys(identities);
+
         protected override CSharpParseOptions GetParseOptions() => CSharpParseOptions.Default;
 
         /// <summary>
