@@ -433,6 +433,8 @@ namespace Microsoft.CodeAnalysis
 
         System_Runtime_CompilerServices_IsUnmanagedAttribute__ctor,
 
+        System_Runtime_CompilerServices_IgnoresAccessChecksToAttribute__ctor,
+
         Count
     }
 }

@@ -8,6 +8,7 @@ using Microsoft.CodeAnalysis.Collections;
 using Microsoft.CodeAnalysis.CSharp.Symbols;
 using Microsoft.CodeAnalysis.PooledObjects;
 using Roslyn.Utilities;
+using IVTConclusion = Microsoft.CodeAnalysis.CSharp.Symbols.AssemblySymbol.IVTConclusion;
 
 namespace Microsoft.CodeAnalysis.CSharp
 {
@@ -1154,17 +1155,36 @@ namespace Microsoft.CodeAnalysis.CSharp
                                         ref useSiteDiagnostics,
                                         basesBeingResolved))
             {
-                if (inaccessibleViaQualifier)
-                {
-                    diagInfo = diagnose ? new CSDiagnosticInfo(ErrorCode.ERR_BadProtectedAccess, unwrappedSymbol, accessThroughType, this.ContainingType) : null;
-                }
-                else
-                {
-                    var unwrappedSymbols = ImmutableArray.Create<Symbol>(unwrappedSymbol);
-                    diagInfo = diagnose ? new CSDiagnosticInfo(ErrorCode.ERR_BadAccess, new[] { unwrappedSymbol }, unwrappedSymbols, additionalLocations: ImmutableArray<Location>.Empty) : null;
-                }
+                 if (!diagnose)
+                 {
+                     diagInfo = null;
+                 }
+                 else if (inaccessibleViaQualifier)
+                 {
+                     diagInfo = new CSDiagnosticInfo(ErrorCode.ERR_BadProtectedAccess, unwrappedSymbol, accessThroughType, this.ContainingType);
+                 }
+                 else if (IsBadIvtSpecification(out var conclusion))
+                 {
+                     Debug.Assert(conclusion == IVTConclusion.WantingPublicKeyDoesntMatch || conclusion == IVTConclusion.GrantingPublicKeyDoesntMatch);
+                     if (conclusion == IVTConclusion.WantingPublicKeyDoesntMatch)
+                     {
+                         diagInfo = new CSDiagnosticInfo(ErrorCode.ERR_FriendRefNotEqualToThis, unwrappedSymbol.ContainingAssembly.Identity.ToString(), AssemblyIdentity.PublicKeyToString(this.Compilation.Assembly.PublicKey));
+                     }
+                     else if (conclusion == IVTConclusion.GrantingPublicKeyDoesntMatch)
+                     {
+                         diagInfo = new CSDiagnosticInfo(ErrorCode.ERR_FriendRefNotEqualToOrigin, unwrappedSymbol.ContainingAssembly.Identity.ToString(), AssemblyIdentity.PublicKeyToString(unwrappedSymbol.ContainingAssembly.PublicKey));
+                     }
+                     else
+                     {
+                         throw ExceptionUtilities.UnexpectedValue(conclusion);
+                     }
+                 }
+                 else
+                 {
+                     diagInfo = new CSDiagnosticInfo(ErrorCode.ERR_BadAccess, new[] { unwrappedSymbol }, ImmutableArray.Create<Symbol>(unwrappedSymbol), additionalLocations: ImmutableArray<Location>.Empty);
+                 }
 
-                return LookupResult.Inaccessible(symbol, diagInfo);
+                 return LookupResult.Inaccessible(symbol, diagInfo);
             }
             else if (!InCref && unwrappedSymbol.MustCallMethodsDirectly())
             {
@@ -1194,6 +1214,81 @@ namespace Microsoft.CodeAnalysis.CSharp
             else
             {
                 return LookupResult.Good(symbol);
+            }
+
+            bool IsBadIvtSpecification(out IVTConclusion conclusion)
+            {
+                conclusion = IVTConclusion.Match;
+
+                // Ensures that during binding we don't ask for public key which results in attribute binding and stack overflow.
+                // If looking up attributes, don't ask for public key.
+                if ((unwrappedSymbol.DeclaredAccessibility == Accessibility.Internal ||
+                    unwrappedSymbol.DeclaredAccessibility == Accessibility.ProtectedAndInternal ||
+                    unwrappedSymbol.DeclaredAccessibility == Accessibility.ProtectedOrInternal)
+                    && !options.IsAttributeTypeLookup())
+                {
+                    // NOTE: Check if any [InternalsVisibleTo] attribute in the containing assembly of unwrappedSymbol matches this assembly.
+                    var assemblyName = this.Compilation.AssemblyName;
+                    if (assemblyName != null)
+                    {
+                        var keys = unwrappedSymbol.ContainingAssembly.GetInternalsVisibleToPublicKeys(assemblyName);
+                        if (!keys.Any())
+                        {
+                            conclusion = IVTConclusion.NoRelationshipClaimed;
+                        }
+                        else
+                        {
+                            ImmutableArray<byte> publicKey = this.Compilation.Assembly.PublicKey;
+
+                            if (!publicKey.IsDefault)
+                            {
+                                foreach (ImmutableArray<byte> key in keys)
+                                {
+                                    if (ByteSequenceComparer.Equals(key, publicKey))
+                                    {
+                                        conclusion = IVTConclusion.Match;
+                                        return false;
+                                    }
+                                }
+                            }
+
+                            // Either the assembly is not signed yet, or none of the IVT keys matched.
+                            // Check for a friend access declaration below before reporting a failure.
+                            conclusion = IVTConclusion.WantingPublicKeyDoesntMatch;
+                        }
+                    }
+
+                    // NOTE: Check if any friend accessible assembly matches the containing assembly of unwrappedSymbol.
+                    var friendKeys = this.Compilation.SourceAssembly.GetFriendAccessibleAssemblyPublicKeys(unwrappedSymbol.ContainingAssembly.Name);
+                    if (friendKeys.Any())
+                    {
+                        ImmutableArray<byte> publicKey = unwrappedSymbol.ContainingAssembly.PublicKey;
+                        bool isMatch = false;
+
+                        foreach (ImmutableArray<byte> key in friendKeys)
+                        {
+                            // An unspecified key matches any assembly; otherwise the configured key must
+                            // match the public key of the assembly that grants access.
+                            if (key.IsDefaultOrEmpty || (!publicKey.IsDefaultOrEmpty && ByteSequenceComparer.Equals(key, publicKey)))
+                            {
+                                isMatch = true;
+                                break;
+                            }
+                        }
+
+                        if (isMatch)
+                        {
+                            conclusion = IVTConclusion.Match;
+                            return false;
+                        }
+
+                        conclusion = IVTConclusion.GrantingPublicKeyDoesntMatch;
+                    }
+
+                    return conclusion == IVTConclusion.WantingPublicKeyDoesntMatch || conclusion == IVTConclusion.GrantingPublicKeyDoesntMatch;
+                }
+
+                return false;
             }
         }
 
