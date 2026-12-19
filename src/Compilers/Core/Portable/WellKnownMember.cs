@@ -626,6 +626,8 @@ namespace Microsoft.CodeAnalysis
 
         System_Linq_Enumerable__ToList,
 
+        System_Runtime_CompilerServices_IgnoresAccessChecksToAttribute__ctor,
+
         Count,
 
         // Remember to update the AllWellKnownTypeMembers tests when making changes here
