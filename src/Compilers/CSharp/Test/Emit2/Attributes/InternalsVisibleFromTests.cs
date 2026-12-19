@@ -686,6 +686,61 @@ public class A
         }
 
         [Fact]
+        public void IVFReferenceAssemblyPreservesNullableMetadataForInternals()
+        {
+            var giver = CreateCompilation(
+                @"#nullable enable
+public class C
+{
+    internal static string? F(string? s) => s;
+    internal static void G(string s) { }
+    internal string? Field = null;
+    internal string? Property { get; set; }
+}",
+                assemblyName: "Giver",
+                options: WithNullableEnable(TestOptions.DebugDll),
+                parseOptions: TestOptions.Regular.WithNullablePublicOnly());
+
+            giver.VerifyDiagnostics();
+
+            // Reference assemblies always include internal members so that a consumer can access them
+            // after declaring InternalsVisibleFrom. The internal nullable annotations must be emitted
+            // and decoded by such a consumer as well.
+            var referenceAssembly = giver.EmitToImageReference(
+                EmitOptions.Default.WithEmitMetadataOnly(true).WithIncludePrivateMembers(false));
+
+            var requestor = CreateCompilation(
+                @"#nullable enable
+public class A
+{
+    public static void M(C c)
+    {
+        string f = C.F(null);
+        string field = c.Field;
+        C.G(null);
+    }
+}",
+                references: new[] { referenceAssembly },
+                options: WithNullableEnable(TestOptions.DebugDll).WithFriendAccessibleAssemblyPublicKeys("Giver", default),
+                assemblyName: "Requestor");
+
+            requestor.VerifyDiagnostics(
+                // (6,20): warning CS8600: Converting null literal or possible null value to non-nullable type.
+                Diagnostic(ErrorCode.WRN_ConvertingNullableToNonNullable, "C.F(null)").WithLocation(6, 20),
+                // (7,24): warning CS8600: Converting null literal or possible null value to non-nullable type.
+                Diagnostic(ErrorCode.WRN_ConvertingNullableToNonNullable, "c.Field").WithLocation(7, 24),
+                // (8,13): warning CS8625: Cannot convert null literal to non-nullable reference type.
+                Diagnostic(ErrorCode.WRN_NullAsNonNullable, "null").WithLocation(8, 13));
+
+            var c = requestor.GetTypeByMetadataName("C");
+            Assert.Equal(NullableAnnotation.Annotated, c.GetMember<MethodSymbol>("F").ReturnTypeWithAnnotations.NullableAnnotation);
+            Assert.Equal(NullableAnnotation.Annotated, c.GetMember<MethodSymbol>("F").Parameters[0].TypeWithAnnotations.NullableAnnotation);
+            Assert.Equal(NullableAnnotation.NotAnnotated, c.GetMember<MethodSymbol>("G").Parameters[0].TypeWithAnnotations.NullableAnnotation);
+            Assert.Equal(NullableAnnotation.Annotated, c.GetMember<FieldSymbol>("Field").TypeWithAnnotations.NullableAnnotation);
+            Assert.Equal(NullableAnnotation.Annotated, c.GetMember<PropertySymbol>("Property").TypeWithAnnotations.NullableAnnotation);
+        }
+
+        [Fact]
         public void IVFGivesAccessToReadsIgnoresAccessChecksToFromMetadata()
         {
             var giverImage = CreateCompilation(
