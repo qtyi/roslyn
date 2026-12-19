@@ -386,6 +386,7 @@ namespace Microsoft.CodeAnalysis
         System_Runtime_CompilerServices_IUnion,
 
         System_Collections_Immutable_ImmutableArray,
+        System_Runtime_CompilerServices_IgnoresAccessChecksToAttribute,
 
         NextAvailable,
         // Remember to update MissingSpecialMember.AllWellKnownTypes and WellKnownTypeValidationTests.AllWellKnownTypes tests when making changes here
@@ -762,6 +763,7 @@ namespace Microsoft.CodeAnalysis
             "System.Runtime.CompilerServices.IUnion",
 
             "System.Collections.Immutable.ImmutableArray",
+            "System.Runtime.CompilerServices.IgnoresAccessChecksToAttribute",
         };
 
         private static readonly Dictionary<string, WellKnownType> s_nameToTypeIdMap = new Dictionary<string, WellKnownType>((int)Count);

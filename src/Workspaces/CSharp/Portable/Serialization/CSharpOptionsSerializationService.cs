@@ -48,7 +48,7 @@ internal sealed class CSharpOptionsSerializationService : AbstractOptionsSeriali
         var (outputKind, reportSuppressedDiagnostics, moduleName, mainTypeName, scriptClassName,
             optimizationLevel, checkOverflow, cryptoKeyContainer, cryptoKeyFile, cryptoPublicKey,
             delaySign, platform, generalDiagnosticOption, warningLevel, specificDiagnosticOptions,
-            concurrentBuild, deterministic, publicSign, metadataImportOptions,
+            concurrentBuild, deterministic, publicSign, metadataImportOptions, friendAccessibleAssemblyPublicKeys,
             xmlReferenceResolver, sourceReferenceResolver, metadataReferenceResolver, assemblyIdentityComparer,
             strongNameProvider) = ReadCompilationOptionsPieces(reader, cancellationToken);
 
@@ -61,7 +61,7 @@ internal sealed class CSharpOptionsSerializationService : AbstractOptionsSeriali
             outputKind, reportSuppressedDiagnostics, moduleName, mainTypeName, scriptClassName, usings, optimizationLevel, checkOverflow, allowUnsafe,
             cryptoKeyContainer, cryptoKeyFile, cryptoPublicKey, delaySign, platform, generalDiagnosticOption, warningLevel, specificDiagnosticOptions, concurrentBuild,
             deterministic, xmlReferenceResolver, sourceReferenceResolver, metadataReferenceResolver, assemblyIdentityComparer, strongNameProvider, publicSign,
-            metadataImportOptions, nullableContextOptions)
+            metadataImportOptions, friendAccessibleAssemblyPublicKeys, nullableContextOptions)
             // https://github.com/dotnet/roslyn/issues/82546: use constructor parameter instead when available
             .WithMemorySafetyRulesVersion(memorySafetyRulesVersion);
     }

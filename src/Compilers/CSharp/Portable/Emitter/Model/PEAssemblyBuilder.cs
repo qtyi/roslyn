@@ -48,6 +48,7 @@ namespace Microsoft.CodeAnalysis.CSharp.Emit
         private SynthesizedEmbeddedMemorySafetyRulesAttributeSymbol _lazyMemorySafetyRulesAttribute;
         private SynthesizedEmbeddedExtensionMarkerAttributeSymbol _lazyExtensionMarkerAttribute;
         private SynthesizedEmbeddedAttributeSymbol _lazyRequiresUnsafeAttribute;
+        private SynthesizedEmbeddedIgnoresAccessChecksToAttributeSymbol _lazyIgnoresAccessChecksToAttribute;
 
         /// <summary>
         /// The behavior of the C# command-line compiler is as follows:
@@ -117,6 +118,7 @@ namespace Microsoft.CodeAnalysis.CSharp.Emit
             builder.AddIfNotNull(_lazyMemorySafetyRulesAttribute);
             builder.AddIfNotNull(_lazyExtensionMarkerAttribute);
             builder.AddIfNotNull(_lazyRequiresUnsafeAttribute);
+            builder.AddIfNotNull(_lazyIgnoresAccessChecksToAttribute);
 
             return builder.ToImmutableAndFree();
         }
@@ -315,6 +317,20 @@ namespace Microsoft.CodeAnalysis.CSharp.Emit
             return base.TrySynthesizeMemorySafetyRulesAttribute(arguments);
         }
 
+        internal override SynthesizedAttributeData SynthesizeIgnoresAccessChecksToAttribute(ImmutableArray<TypedConstant> arguments)
+        {
+            if ((object)_lazyIgnoresAccessChecksToAttribute != null)
+            {
+                return SynthesizedAttributeData.Create(
+                    Compilation,
+                    _lazyIgnoresAccessChecksToAttribute.Constructors[0],
+                    arguments,
+                    ImmutableArray<KeyValuePair<string, TypedConstant>>.Empty);
+            }
+
+            return base.SynthesizeIgnoresAccessChecksToAttribute(arguments);
+        }
+
         protected override SynthesizedAttributeData TrySynthesizeIsReadOnlyAttribute()
         {
             if ((object)_lazyIsReadOnlyAttribute != null)
@@ -446,6 +462,11 @@ namespace Microsoft.CodeAnalysis.CSharp.Emit
                 Compilation.CheckIfAttributeShouldBeEmbedded(EmbeddableAttributes.RequiresUnsafeAttribute, diagnostics, Location.None))
             {
                 needsAttributes |= EmbeddableAttributes.RequiresUnsafeAttribute;
+            }
+
+            if (ShouldEmitIgnoresAccessChecksToAttribute() && Compilation.CheckIfAttributeShouldBeEmbedded(EmbeddableAttributes.IgnoresAccessChecksToAttribute, diagnostics, Location.None))
+            {
+                needsAttributes |= EmbeddableAttributes.IgnoresAccessChecksToAttribute;
             }
 
             if (needsAttributes == 0)
@@ -588,6 +609,15 @@ namespace Microsoft.CodeAnalysis.CSharp.Emit
                     AttributeDescription.ExtensionMarkerAttribute,
                     CreateExtensionMarkerAttributeSymbol);
             }
+
+            if ((needsAttributes & EmbeddableAttributes.IgnoresAccessChecksToAttribute) != 0)
+            {
+                CreateAttributeIfNeeded(
+                    ref _lazyIgnoresAccessChecksToAttribute,
+                    diagnostics,
+                    AttributeDescription.IgnoresAccessChecksToAttribute,
+                    CreateIgnoresAccessChecksToAttributeSymbol);
+            }
         }
 
         private SynthesizedEmbeddedAttributeSymbol CreateParameterlessEmbeddedAttributeSymbol(string name, NamespaceSymbol containingNamespace, BindingDiagnosticBag diagnostics)
@@ -654,6 +684,14 @@ namespace Microsoft.CodeAnalysis.CSharp.Emit
 
         private SynthesizedEmbeddedExtensionMarkerAttributeSymbol CreateExtensionMarkerAttributeSymbol(string name, NamespaceSymbol containingNamespace, BindingDiagnosticBag diagnostics)
             => new SynthesizedEmbeddedExtensionMarkerAttributeSymbol(
+                    name,
+                    containingNamespace,
+                    SourceModule,
+                    GetWellKnownType(WellKnownType.System_Attribute, diagnostics),
+                    GetSpecialType(SpecialType.System_String, diagnostics));
+
+        private SynthesizedEmbeddedIgnoresAccessChecksToAttributeSymbol CreateIgnoresAccessChecksToAttributeSymbol(string name, NamespaceSymbol containingNamespace, BindingDiagnosticBag diagnostics)
+            => new SynthesizedEmbeddedIgnoresAccessChecksToAttributeSymbol(
                     name,
                     containingNamespace,
                     SourceModule,

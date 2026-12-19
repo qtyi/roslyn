@@ -597,6 +597,7 @@ End Namespace
                          WellKnownType.System_Runtime_CompilerServices_InlineArray14,
                          WellKnownType.System_Runtime_CompilerServices_InlineArray15,
                          WellKnownType.System_Runtime_CompilerServices_InlineArray16,
+                         WellKnownType.System_Runtime_CompilerServices_IgnoresAccessChecksToAttribute,
                          WellKnownType.System_Runtime_CompilerServices_IsClosedTypeAttribute
                         ' Not available on all platforms.
                         Continue For
@@ -705,6 +706,7 @@ End Namespace
                          WellKnownType.System_Runtime_CompilerServices_InlineArray14,
                          WellKnownType.System_Runtime_CompilerServices_InlineArray15,
                          WellKnownType.System_Runtime_CompilerServices_InlineArray16,
+                         WellKnownType.System_Runtime_CompilerServices_IgnoresAccessChecksToAttribute,
                          WellKnownType.System_Runtime_CompilerServices_IsClosedTypeAttribute
                         ' Not available on all platforms.
                         Continue For
@@ -820,6 +822,7 @@ End Namespace
                          WellKnownMember.System_Runtime_CompilerServices_RequiresLocationAttribute__ctor,
                          WellKnownMember.System_Runtime_CompilerServices_ParamCollectionAttribute__ctor,
                          WellKnownMember.System_Runtime_CompilerServices_ExtensionMarkerAttribute__ctor,
+                         WellKnownMember.System_Runtime_CompilerServices_IgnoresAccessChecksToAttribute__ctor,
                          WellKnownMember.System_Runtime_CompilerServices_IsClosedTypeAttribute__ctor,
                          WellKnownMember.System_Runtime_CompilerServices_IsClosedTypeAttribute__DerivedTypes
                         ' Not available yet, but will be in upcoming release.
@@ -1049,6 +1052,7 @@ End Namespace
                          WellKnownMember.System_Runtime_CompilerServices_RequiresLocationAttribute__ctor,
                          WellKnownMember.System_Runtime_CompilerServices_ParamCollectionAttribute__ctor,
                          WellKnownMember.System_Runtime_CompilerServices_ExtensionMarkerAttribute__ctor,
+                         WellKnownMember.System_Runtime_CompilerServices_IgnoresAccessChecksToAttribute__ctor,
                          WellKnownMember.System_Runtime_CompilerServices_IsClosedTypeAttribute__ctor,
                          WellKnownMember.System_Runtime_CompilerServices_IsClosedTypeAttribute__DerivedTypes
                         ' Not available yet, but will be in upcoming release.
