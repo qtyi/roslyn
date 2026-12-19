@@ -16,7 +16,7 @@ Partial Public Class InternalsVisibleToAndStrongNameTests
 
     Public Shared ReadOnly Property AllProviderParseOptions As IEnumerable(Of Object())
         Get
-            If ExecutionConditionUtil.IsWindows Then
+            If System.IO.Path.DirectorySeparatorChar = "\"c Then
                 Return {
                     New Object() {TestOptions.Regular},
                     New Object() {TestOptions.RegularWithLegacyStrongName}

@@ -33,7 +33,7 @@ namespace Microsoft.CodeAnalysis.CSharp.UnitTests
         {
             get
             {
-                if (ExecutionConditionUtil.IsWindows)
+                if (Path.DirectorySeparatorChar == '\\')
                 {
                     return new[]
                     {
