@@ -11,6 +11,20 @@ using Xunit;
 
 namespace Roslyn.Test.Utilities
 {
+    /// <summary>
+    /// Container for common skip reasons. Secondary benefit allows us to use find all ref to
+    /// discover the set of tests affected by a particular scenario.
+    /// </summary>
+    public static class ConditionalSkipReason
+    {
+        public const string NoPiaNeedsDesktop = "NoPia is only supported on desktop";
+        public const string NetModulesNeedDesktop = "Net Modules are only supported on desktop";
+        public const string RestrictedTypesNeedDesktop = "Restricted types are only supported on desktop";
+        public const string TestExecutionNeedsDesktopTypes = "Test execution depends on desktop types";
+        public const string TestExecutionNeedsWindowsTypes = "Test execution depends on windows only types";
+        public const string NativePdbRequiresDesktop = "Native PDB tests can only execute on windows desktop";
+    }
+
     public class ConditionalFactAttribute : FactAttribute
     {
         public ConditionalFactAttribute(params Type[] skipConditions)
@@ -21,6 +35,24 @@ namespace Roslyn.Test.Utilities
                 if (condition.ShouldSkip)
                 {
                     Skip = condition.SkipReason;
+                    break;
+                }
+            }
+        }
+    }
+
+    public class ConditionalTheoryAttribute : TheoryAttribute
+    {
+        public string Reason { get; set; }
+
+        public ConditionalTheoryAttribute(params Type[] skipConditions)
+        {
+            foreach (var skipCondition in skipConditions)
+            {
+                ExecutionCondition condition = (ExecutionCondition)Activator.CreateInstance(skipCondition);
+                if (condition.ShouldSkip)
+                {
+                    base.Skip = Reason ?? condition.SkipReason;
                     break;
                 }
             }

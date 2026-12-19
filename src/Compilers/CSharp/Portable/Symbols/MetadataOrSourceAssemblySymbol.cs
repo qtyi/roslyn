@@ -207,6 +207,25 @@ namespace Microsoft.CodeAnalysis.CSharp.Symbols
                 Debug.Assert(result != IVTConclusion.NoRelationshipClaimed);
             }
 
+            // NOTE: Check if any friend accessible assembly matches potentialGiverOfAccess.
+            if (result == IVTConclusion.NoRelationshipClaimed || result == IVTConclusion.WantingPublicKeyDoesntMatch)
+            {
+                // returns an empty list if there was no IVF attribute at all for the given name
+                // A name w/o a key is represented by a list with an entry that is empty
+                IEnumerable<ImmutableArray<byte>> friendKeys = this.GetFriendAccessibleAssemblyPublicKeys(potentialGiverOfAccess.Name);
+
+                foreach (var key in friendKeys)
+                {
+                    result = PerformIVFCheck(key, potentialGiverOfAccess.Identity);
+                    Debug.Assert(result != IVTConclusion.NoRelationshipClaimed);
+
+                    if (result == IVTConclusion.Match || result == IVTConclusion.OneSignedOneNot)
+                    {
+                        break;
+                    }
+                }
+            }
+
             AssembliesToWhichInternalAccessHasBeenDetermined.TryAdd(potentialGiverOfAccess, result);
             return result;
         }

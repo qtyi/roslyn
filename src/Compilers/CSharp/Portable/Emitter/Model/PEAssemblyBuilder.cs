@@ -21,6 +21,7 @@ namespace Microsoft.CodeAnalysis.CSharp.Emit
         private SynthesizedEmbeddedAttributeSymbol _lazyEmbeddedAttribute;
         private SynthesizedEmbeddedAttributeSymbol _lazyIsReadOnlyAttribute;
         private SynthesizedEmbeddedAttributeSymbol _lazyIsByRefLikeAttribute;
+        private SynthesizedEmbeddedIgnoresAccessChecksToAttributeSymbol _lazyIgnoresAccessChecksToAttribute;
 
         /// <summary>
         /// The behavior of the C# command-line compiler is as follows:
@@ -84,6 +85,11 @@ namespace Microsoft.CodeAnalysis.CSharp.Emit
             if ((object)_lazyIsByRefLikeAttribute != null)
             {
                 builder.Add(_lazyIsByRefLikeAttribute);
+            }
+
+            if ((object)_lazyIgnoresAccessChecksToAttribute != null)
+            {
+                builder.Add(_lazyIgnoresAccessChecksToAttribute);
             }
 
             return builder.ToImmutableAndFree();
@@ -195,6 +201,19 @@ namespace Microsoft.CodeAnalysis.CSharp.Emit
             return base.TrySynthesizeIsByRefLikeAttribute();
         }
 
+        internal override SynthesizedAttributeData SynthesizeIgnoresAccessChecksToAttribute(ImmutableArray<TypedConstant> arguments)
+        {
+            if ((object)_lazyIgnoresAccessChecksToAttribute != null)
+            {
+                return new SynthesizedAttributeData(
+                    _lazyIgnoresAccessChecksToAttribute.Constructor,
+                    arguments,
+                    ImmutableArray<KeyValuePair<string, TypedConstant>>.Empty);
+            }
+
+            return base.SynthesizeIgnoresAccessChecksToAttribute(arguments);
+        }
+
         private void CreateEmbeddedAttributesIfNeeded(DiagnosticBag diagnostics)
         {
             if (this.NeedsGeneratedIsReadOnlyAttribute)
@@ -216,6 +235,13 @@ namespace Microsoft.CodeAnalysis.CSharp.Emit
                     diagnostics,
                     AttributeDescription.IsByRefLikeAttribute);
             }
+
+            if (ShouldEmitIgnoresAccessChecksToAttribute() &&
+                Compilation.CheckIfIgnoresAccessChecksToAttributeShouldBeEmbedded(diagnostics, Location.None))
+            {
+                CreateEmbeddedAttributeItselfIfNeeded(diagnostics);
+                CreateEmbeddedIgnoresAccessChecksToAttributeIfNeeded(diagnostics);
+            }
         }
 
         private void CreateEmbeddedAttributeItselfIfNeeded(DiagnosticBag diagnostics)
@@ -230,16 +256,29 @@ namespace Microsoft.CodeAnalysis.CSharp.Emit
         {
             if ((object)symbol == null)
             {
-                var attributeMetadataName = MetadataTypeName.FromFullName(description.FullName);
-                var userDefinedAttribute = _sourceAssembly.SourceModule.LookupTopLevelMetadataType(ref attributeMetadataName);
-                Debug.Assert((object)userDefinedAttribute.ContainingModule == _sourceAssembly.SourceModule);
-
-                if (!(userDefinedAttribute is MissingMetadataTypeSymbol))
-                {
-                    diagnostics.Add(ErrorCode.ERR_TypeReserved, userDefinedAttribute.Locations[0], description.FullName);
-                }
-
+                AddDiagnosticsForExistingAttribute(description, diagnostics);
                 symbol = new SynthesizedEmbeddedAttributeSymbol(description, _sourceAssembly.DeclaringCompilation, diagnostics);
+            }
+        }
+
+        private void CreateEmbeddedIgnoresAccessChecksToAttributeIfNeeded(DiagnosticBag diagnostics)
+        {
+            if ((object)_lazyIgnoresAccessChecksToAttribute == null)
+            {
+                AddDiagnosticsForExistingAttribute(AttributeDescription.IgnoresAccessChecksToAttribute, diagnostics);
+                _lazyIgnoresAccessChecksToAttribute = new SynthesizedEmbeddedIgnoresAccessChecksToAttributeSymbol(_sourceAssembly.DeclaringCompilation, diagnostics);
+            }
+        }
+
+        private void AddDiagnosticsForExistingAttribute(AttributeDescription description, DiagnosticBag diagnostics)
+        {
+            var attributeMetadataName = MetadataTypeName.FromFullName(description.FullName);
+            var userDefinedAttribute = _sourceAssembly.SourceModule.LookupTopLevelMetadataType(ref attributeMetadataName);
+            Debug.Assert((object)userDefinedAttribute.ContainingModule == _sourceAssembly.SourceModule);
+
+            if (!(userDefinedAttribute is MissingMetadataTypeSymbol))
+            {
+                diagnostics.Add(ErrorCode.ERR_TypeReserved, userDefinedAttribute.Locations[0], description.FullName);
             }
         }
     }
