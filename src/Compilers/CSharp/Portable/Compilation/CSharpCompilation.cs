@@ -544,7 +544,7 @@ namespace Microsoft.CodeAnalysis.CSharp
             else
             {
                 _referenceManager = new ReferenceManager(
-                    MakeSourceAssemblySimpleName(),
+                    this,
                     this.Options.AssemblyIdentityComparer,
                     observedMetadata: referenceManager?.ObservedMetadata);
             }

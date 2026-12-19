@@ -719,6 +719,7 @@ namespace Microsoft.CodeAnalysis
 
         System_Text_Encoding__get_UTF8,
         System_Text_Encoding__GetString,
+        System_Runtime_CompilerServices_IgnoresAccessChecksToAttribute__ctor,
 
         Count,
 

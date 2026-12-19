@@ -131,6 +131,73 @@ namespace Microsoft.CodeAnalysis.CSharp.CommandLine.UnitTests
             return CSharpCommandLineParser.Default.Parse(args, baseDirectory, sdkDirectory, additionalReferenceDirectories);
         }
 
+        [Fact]
+        public void FriendAccessibleAssemblies_Parsed()
+        {
+            var dir = Temp.CreateDirectory();
+            var source = dir.CreateFile("a.cs").WriteAllText("class C {}");
+            var publicKey = SigningTestHelpers.PublicKey;
+
+            var args = CSharpCommandLineParser.Default.Parse(
+                new[]
+                {
+                    "/nologo",
+                    "/t:library",
+                    "/friendaccessto:Paul",
+                    "/friendaccessto:\"paul, PublicKey=" + AssemblyIdentity.PublicKeyToString(publicKey) + "\"",
+                    source.Path,
+                },
+                baseDirectory: dir.Path,
+                sdkDirectory: null);
+
+            args.Errors.Verify();
+            Assert.Equal(2, args.FriendAccessibleAssemblies.Length);
+            Assert.Equal("Paul", args.FriendAccessibleAssemblies[0].Name);
+            Assert.True(args.FriendAccessibleAssemblies[0].PublicKey.IsDefaultOrEmpty);
+            Assert.Equal("paul", args.FriendAccessibleAssemblies[1].Name);
+            Assert.True(ByteSequenceComparer.Equals(publicKey, args.FriendAccessibleAssemblies[1].PublicKey));
+
+            var options = args.CompilationOptions.FriendAccessibleAssemblyPublicKeys;
+            Assert.Equal(1, options.Count);
+            var keys = options["PAUL"];
+            Assert.Equal(2, keys.Count);
+            Assert.Contains(keys, key => key.IsDefaultOrEmpty);
+            Assert.Contains(keys, key => ByteSequenceComparer.Equals(publicKey, key));
+        }
+
+        [Fact]
+        public void FriendAccessibleAssemblies_PublicKeyTokenAllowed()
+        {
+            var dir = Temp.CreateDirectory();
+            var source = dir.CreateFile("a.cs").WriteAllText("class C {}");
+
+            var args = CSharpCommandLineParser.Default.Parse(
+                new[] { "/nologo", "/t:library", "/friendaccessto:\"Paul, PublicKeyToken=ce65828c82a341f2\"", source.Path },
+                baseDirectory: dir.Path,
+                sdkDirectory: null);
+
+            args.Errors.Verify();
+            Assert.Equal(1, args.FriendAccessibleAssemblies.Length);
+            Assert.Equal("Paul", args.FriendAccessibleAssemblies[0].Name);
+            Assert.True(args.FriendAccessibleAssemblies[0].PublicKey.IsDefaultOrEmpty);
+        }
+
+        [Fact]
+        public void FriendAccessibleAssemblies_InvalidArguments()
+        {
+            var dir = Temp.CreateDirectory();
+            var source = dir.CreateFile("a.cs").WriteAllText("class C {}");
+
+            var args = CSharpCommandLineParser.Default.Parse(
+                new[] { "/nologo", "/t:library", "/friendaccessto:\"Paul, Version=1.0.0.0\"", source.Path },
+                baseDirectory: dir.Path,
+                sdkDirectory: null);
+
+            Assert.NotEmpty(args.Errors);
+            Assert.Empty(args.FriendAccessibleAssemblies);
+            Assert.Empty(args.CompilationOptions.FriendAccessibleAssemblyPublicKeys);
+        }
+
         [ConditionalFact(typeof(WindowsDesktopOnly))]
         [WorkItem(34101, "https://github.com/dotnet/roslyn/issues/34101")]
         public void SuppressedWarnAsErrorsStillEmit()
