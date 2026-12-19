@@ -17,6 +17,7 @@ Namespace Microsoft.CodeAnalysis.VisualBasic.Symbols
         Private Shared s_embeddedSyntax As SyntaxTree = Nothing
         Private Shared s_vbCoreSyntax As SyntaxTree = Nothing
         Private Shared s_internalXmlHelperSyntax As SyntaxTree = Nothing
+        Private Shared s_ignoresAccessChecksToAttributeSyntax As SyntaxTree = Nothing
 
         Friend Shared Function GetEmbeddedKind(tree As SyntaxTree) As EmbeddedSymbolKind
             Debug.Assert(tree IsNot Nothing)
@@ -28,6 +29,8 @@ Namespace Microsoft.CodeAnalysis.VisualBasic.Symbols
                 Return EmbeddedSymbolKind.VbCore
             ElseIf tree Is s_internalXmlHelperSyntax Then
                 Return EmbeddedSymbolKind.XmlHelper
+            ElseIf tree Is s_ignoresAccessChecksToAttributeSyntax Then
+                Return EmbeddedSymbolKind.IgnoresAccessChecksToAttribute
             Else
                 Return EmbeddedSymbolKind.None
             End If
@@ -41,6 +44,8 @@ Namespace Microsoft.CodeAnalysis.VisualBasic.Symbols
                     Return VbCoreSyntaxTree
                 Case EmbeddedSymbolKind.XmlHelper
                     Return InternalXmlHelperSyntax
+                Case EmbeddedSymbolKind.IgnoresAccessChecksToAttribute
+                    Return IgnoresAccessChecksToAttributeSyntax
                 Case Else
                     Throw ExceptionUtilities.UnexpectedValue(kind)
             End Select
@@ -88,6 +93,18 @@ Namespace Microsoft.CodeAnalysis.VisualBasic.Symbols
                     End If
                 End If
                 Return s_internalXmlHelperSyntax
+            End Get
+        End Property
+
+        Public Shared ReadOnly Property IgnoresAccessChecksToAttributeSyntax As SyntaxTree
+            Get
+                If s_ignoresAccessChecksToAttributeSyntax Is Nothing Then
+                    Interlocked.CompareExchange(s_ignoresAccessChecksToAttributeSyntax, VisualBasicSyntaxTree.ParseText(EmbeddedResources.IgnoresAccessChecksToAttribute), Nothing)
+                    If s_ignoresAccessChecksToAttributeSyntax.GetDiagnostics().Any() Then
+                        Throw ExceptionUtilities.Unreachable
+                    End If
+                End If
+                Return s_ignoresAccessChecksToAttributeSyntax
             End Get
         End Property
 
