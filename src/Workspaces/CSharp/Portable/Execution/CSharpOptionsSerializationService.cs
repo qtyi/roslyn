@@ -79,7 +79,8 @@ namespace Microsoft.CodeAnalysis.CSharp.Execution
                 out var outputKind, out var reportSuppressedDiagnostics, out var moduleName, out var mainTypeName, out var scriptClassName,
                 out var optimizationLevel, out var checkOverflow, out var cryptoKeyContainer, out var cryptoKeyFile, out var cryptoPublicKey,
                 out var delaySign, out var platform, out var generalDiagnosticOption, out var warningLevel, out var specificDiagnosticOptions,
-                out var concurrentBuild, out var deterministic, out var publicSign, out var xmlReferenceResolver, out var sourceReferenceResolver,
+                out var concurrentBuild, out var deterministic, out var publicSign, out var friendAccessibleAssemblyPublicKeys,
+                out var xmlReferenceResolver, out var sourceReferenceResolver,
                 out var metadataReferenceResolver, out var assemblyIdentityComparer, out var strongNameProvider, cancellationToken);
 
             var usings = reader.ReadArray<string>();
@@ -88,7 +89,8 @@ namespace Microsoft.CodeAnalysis.CSharp.Execution
             return new CSharpCompilationOptions(
                 outputKind, reportSuppressedDiagnostics, moduleName, mainTypeName, scriptClassName, usings, optimizationLevel, checkOverflow, allowUnsafe,
                 cryptoKeyContainer, cryptoKeyFile, cryptoPublicKey, delaySign, platform, generalDiagnosticOption, warningLevel, specificDiagnosticOptions, concurrentBuild,
-                deterministic, xmlReferenceResolver, sourceReferenceResolver, metadataReferenceResolver, assemblyIdentityComparer, strongNameProvider, publicSign);
+                deterministic, xmlReferenceResolver, sourceReferenceResolver, metadataReferenceResolver, assemblyIdentityComparer, strongNameProvider, publicSign,
+                friendAccessibleAssemblyPublicKeys: friendAccessibleAssemblyPublicKeys);
         }
 
         public override ParseOptions ReadParseOptionsFrom(ObjectReader reader, CancellationToken cancellationToken)

@@ -1692,6 +1692,11 @@
         <target state="translated">类型不实现集合模式；成员有错误的签名</target>
         <note />
       </trans-unit>
+      <trans-unit id="ERR_FriendRefNotEqualToOrigin">
+        <source>Friend access was granted by '{0}', but the public key of the granting assembly ('{1}') does not match that specified by the /friendaccessto command-line argument.</source>
+        <target state="translated">友元访问权限由“{0}”授予，但是授予程序集('{1}')的公钥与通过 /friendaccessto 命令行参数指定的公钥不匹配。</target>
+        <note />
+      </trans-unit>
       <trans-unit id="ERR_FriendRefNotEqualToThis">
         <source>Friend access was granted by '{0}', but the public key of the output assembly ('{1}') does not match that specified by the InternalsVisibleTo attribute in the granting assembly.</source>
         <target state="translated">友元访问权限由“{0}”授予，但是输出程序集('{1}')的公钥与授予程序集中 InternalsVisibleTo 特性指定的公钥不匹配。</target>

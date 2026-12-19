@@ -21,6 +21,7 @@ namespace Roslyn.Test.Utilities
         public const string NetModulesNeedDesktop = "Net Modules are only supported on desktop";
         public const string RestrictedTypesNeedDesktop = "Restricted types are only supported on desktop";
         public const string TestExecutionNeedsDesktopTypes = "Test execution depends on desktop types";
+        public const string TestExecutionNeedsWindowsTypes = "Test execution depends on windows only types";
         public const string NativePdbRequiresDesktop = "Native PDB tests can only execute on windows desktop";
     }
 
@@ -34,6 +35,24 @@ namespace Roslyn.Test.Utilities
                 if (condition.ShouldSkip)
                 {
                     Skip = condition.SkipReason;
+                    break;
+                }
+            }
+        }
+    }
+
+    public class ConditionalTheoryAttribute : TheoryAttribute
+    {
+        public string Reason { get; set; }
+
+        public ConditionalTheoryAttribute(params Type[] skipConditions)
+        {
+            foreach (var skipCondition in skipConditions)
+            {
+                ExecutionCondition condition = (ExecutionCondition)Activator.CreateInstance(skipCondition);
+                if (condition.ShouldSkip)
+                {
+                    base.Skip = Reason ?? condition.SkipReason;
                     break;
                 }
             }
