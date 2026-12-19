@@ -546,8 +546,12 @@ namespace Microsoft.CodeAnalysis.CSharp.Symbols
 
             if (moduleBuilder.ShouldEmitNullablePublicOnlyAttribute())
             {
+                // Internal members are included in reference assemblies (see PEWriter/Members.cs), so
+                // nullable attributes are emitted for them even without InternalsVisibleTo. Reflect that
+                // in the module attribute so consumers (including InternalsVisibleFrom consumers) decode
+                // the annotations of internal members instead of treating them as oblivious.
                 var includesInternals = ImmutableArray.Create(
-                    new TypedConstant(compilation.GetSpecialType(SpecialType.System_Boolean), TypedConstantKind.Primitive, _assemblySymbol.InternalsAreVisible));
+                    new TypedConstant(compilation.GetSpecialType(SpecialType.System_Boolean), TypedConstantKind.Primitive, true));
                 AddSynthesizedAttribute(ref attributes, moduleBuilder.SynthesizeNullablePublicOnlyAttribute(includesInternals));
             }
         }
