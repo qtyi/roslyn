@@ -997,7 +997,11 @@ namespace Microsoft.Cci
                     return context.IncludePrivateMembers;
                 case TypeMemberVisibility.Assembly:
                 case TypeMemberVisibility.FamilyAndAssembly:
-                    return context.IncludePrivateMembers || context.Module.SourceAssemblyOpt?.InternalsAreVisible == true;
+                    // Internal members are always included in reference assemblies. A consumer can declare
+                    // that it accesses this assembly's internals via InternalsVisibleFrom (/friendaccessto),
+                    // and that relationship is not known when this reference assembly is being emitted.
+                    // Omitting the internal members would make such a consumer unable to bind against it.
+                    return true;
             }
             return true;
         }

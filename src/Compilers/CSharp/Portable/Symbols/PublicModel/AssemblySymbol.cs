@@ -68,12 +68,20 @@ namespace Microsoft.CodeAnalysis.CSharp.Symbols.PublicModel
                 return true;
             }
 
+            // Avoid using the identity to obtain the public key if possible to avoid the allocations associated
+            // with identity creation.
+            var assemblyWantingAccessAssemblySymbol = assemblyWantingAccess as AssemblySymbol;
+            ImmutableArray<byte> publicKey = assemblyWantingAccessAssemblySymbol != null
+                ? assemblyWantingAccessAssemblySymbol.UnderlyingAssemblySymbol.PublicKey.NullToEmpty()
+                : assemblyWantingAccess.Identity.PublicKey;
+
+            // NOTE: Check if any [InternalsVisibleTo] attribute in this assembly matches wantingAssembly.
             var myKeys = UnderlyingAssemblySymbol.GetInternalsVisibleToPublicKeys(assemblyWantingAccess.Name);
 
             if (myKeys.Any())
             {
-                // We have an easy out here. Suppose the assembly wanting access is 
-                // being compiled as a module. You can only strong-name an assembly. So we are going to optimistically 
+                // We have an easy out here. Suppose the assembly wanting access is
+                // being compiled as a module. You can only strong-name an assembly. So we are going to optimistically
                 // assume that it is going to be compiled into an assembly with a matching strong name, if necessary.
                 if (assemblyWantingAccess.IsNetModule())
                 {
@@ -89,6 +97,27 @@ namespace Microsoft.CodeAnalysis.CSharp.Symbols.PublicModel
                     if (conclusion == IVTConclusion.Match || conclusion == IVTConclusion.OneSignedOneNot)
                     {
                         return true;
+                    }
+                }
+            }
+
+            // NOTE: Check if any friend accessible assembly, if wantingAssembly is a source assembly, matches this assembly.
+            if (assemblyWantingAccessAssemblySymbol != null)
+            {
+                var keys = assemblyWantingAccessAssemblySymbol.UnderlyingAssemblySymbol.GetFriendAccessibleAssemblyPublicKeys(UnderlyingAssemblySymbol.Name);
+
+                if (keys.Any())
+                {
+                    AssemblyIdentity identity = UnderlyingAssemblySymbol.Identity;
+
+                    foreach (var key in keys)
+                    {
+                        IVTConclusion conclusion = identity.PerformIVFCheck(publicKey, key);
+                        Debug.Assert(conclusion != IVTConclusion.NoRelationshipClaimed);
+                        if (conclusion == IVTConclusion.Match || conclusion == IVTConclusion.OneSignedOneNot)
+                        {
+                            return true;
+                        }
                     }
                 }
             }
