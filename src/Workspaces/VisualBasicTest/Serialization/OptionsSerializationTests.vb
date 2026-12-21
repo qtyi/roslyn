@@ -20,6 +20,31 @@ Namespace Microsoft.CodeAnalysis.VisualBasic.UnitTests.Serialization
         Private Shared ReadOnly s_publicKey1 As ImmutableArray(Of Byte) = ImmutableArray.Create(Of Byte)(CByte(0), CByte(1), CByte(&H7F), CByte(&H80), CByte(&HFE), CByte(&HFF))
         Private Shared ReadOnly s_publicKey2 As ImmutableArray(Of Byte) = ImmutableArray.Create(Of Byte)(CByte(&H10), CByte(&H20), CByte(&H30))
 
+        <Fact, WorkItem("https://devdiv.visualstudio.com/DevDiv/_workitems/edit/2325692")>
+        Public Sub TestNullGlobalImport()
+            Dim options = New VisualBasicCompilationOptions(
+                OutputKind.ConsoleApplication,
+                "module",
+                globalImports:={Nothing})
+
+            Using workspace = New AdhocWorkspace()
+                Dim service = workspace.Services.GetLanguageServices(LanguageNames.VisualBasic).GetService(Of IOptionsSerializationService)()
+
+                Using stream = New MemoryStream()
+                    Dim writer = New ObjectWriter(stream, leaveOpen:=True)
+                    service.WriteTo(options, writer, CancellationToken.None)
+                    stream.Position = 0
+
+                    Dim reader = ObjectReader.TryGetReader(stream, leaveOpen:=True)
+                    Dim serializedOptions = DirectCast(
+                        service.ReadCompilationOptionsFrom(reader, CancellationToken.None),
+                        VisualBasicCompilationOptions)
+
+                    Assert.Empty(serializedOptions.GlobalImports)
+                End Using
+            End Using
+        End Sub
+
         <Fact>
         Public Sub FriendAccessibleAssemblyPublicKeysRoundTrip()
             Dim options = New VisualBasicCompilationOptions(
