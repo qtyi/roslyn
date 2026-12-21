@@ -127,6 +127,19 @@ namespace Microsoft.CodeAnalysis.CSharp.Symbols
             return new AttributeUsageInfo(AttributeTargets.Assembly, allowMultiple: true, inherited: false);
         }
 
+        internal override void AddSynthesizedAttributes(ModuleCompilationState compilationState, ref ArrayBuilder<SynthesizedAttributeData> attributes)
+        {
+            base.AddSynthesizedAttributes(compilationState, ref attributes);
+
+            var usageInfo = GetAttributeUsageInfo();
+            if (usageInfo != AttributeUsageInfo.Default)
+            {
+                AddSynthesizedAttribute(
+                    ref attributes,
+                    ContainingSymbol.DeclaringCompilation.SynthesizeAttributeUsageAttribute(usageInfo.ValidTargets, usageInfo.AllowMultiple, usageInfo.Inherited));
+            }
+        }
+
         internal override IEnumerable<FieldSymbol> GetFieldsToEmit() => _fields;
 
         public override ImmutableArray<CustomModifier> GetTypeArgumentCustomModifiers(int ordinal) => ImmutableArray<CustomModifier>.Empty;
