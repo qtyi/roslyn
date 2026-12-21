@@ -2,8 +2,6 @@
 // The .NET Foundation licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for more information.
 
-#nullable disable
-
 using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.IO;
@@ -34,21 +32,25 @@ namespace Microsoft.CodeAnalysis.CSharp.UnitTests.Serialization
                         ImmutableHashSet.Create<ImmutableArray<byte>>(key, ImmutableArray<byte>.Empty)),
                 });
 
-            using var workspace = new AdhocWorkspace();
-            var service = workspace.Services.GetLanguageServices(LanguageNames.CSharp).GetService<IOptionsSerializationService>();
+            using (var workspace = new AdhocWorkspace())
+            {
+                var service = workspace.Services.GetLanguageServices(LanguageNames.CSharp).GetService<IOptionsSerializationService>();
 
-            using var stream = new MemoryStream();
-            var writer = new ObjectWriter(stream);
-            service.WriteTo(options, writer, CancellationToken.None);
-            stream.Position = 0;
+                using (var stream = new MemoryStream())
+                {
+                    var writer = new ObjectWriter(stream);
+                    service.WriteTo(options, writer, CancellationToken.None);
+                    stream.Position = 0;
 
-            var reader = ObjectReader.TryGetReader(stream);
-            var serializedOptions = (CSharpCompilationOptions)service.ReadCompilationOptionsFrom(reader, CancellationToken.None);
+                    var reader = ObjectReader.TryGetReader(stream);
+                    var serializedOptions = (CSharpCompilationOptions)service.ReadCompilationOptionsFrom(reader, CancellationToken.None);
 
-            var keys = serializedOptions.FriendAccessibleAssemblyPublicKeys["GIVER"];
-            Assert.Equal(2, keys.Count);
-            Assert.Contains(keys, k => k.IsDefaultOrEmpty);
-            Assert.Contains(keys, k => Enumerable.SequenceEqual(k, key));
+                    var keys = serializedOptions.FriendAccessibleAssemblyPublicKeys["GIVER"];
+                    Assert.Equal(2, keys.Count);
+                    Assert.Contains(keys, k => k.IsDefaultOrEmpty);
+                    Assert.Contains(keys, k => Enumerable.SequenceEqual(k, key));
+                }
+            }
         }
     }
 }
