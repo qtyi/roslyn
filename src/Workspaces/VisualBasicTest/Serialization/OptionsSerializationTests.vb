@@ -8,7 +8,7 @@ Imports System.Collections.Immutable
 Imports System.Linq
 Imports System.Threading
 Imports Microsoft.CodeAnalysis.Collections
-Imports Microsoft.CodeAnalysis.Serialization
+Imports Microsoft.CodeAnalysis.Execution
 Imports Microsoft.CodeAnalysis.Test.Utilities
 Imports Roslyn.Test.Utilities
 Imports Roslyn.Utilities

@@ -9,7 +9,7 @@ using System.Collections.Immutable;
 using System.IO;
 using System.Linq;
 using System.Threading;
-using Microsoft.CodeAnalysis.Serialization;
+using Microsoft.CodeAnalysis.Execution;
 using Microsoft.CodeAnalysis.Test.Utilities;
 using Roslyn.Test.Utilities;
 using Roslyn.Utilities;
@@ -46,7 +46,7 @@ namespace Microsoft.CodeAnalysis.CSharp.UnitTests.Serialization
 
             var keys = serializedOptions.FriendAccessibleAssemblyPublicKeys["GIVER"];
             Assert.Equal(2, keys.Count);
-            Assert.Contains(keys, static k => k.IsDefaultOrEmpty);
+            Assert.Contains(keys, k => k.IsDefaultOrEmpty);
             Assert.Contains(keys, k => Enumerable.SequenceEqual(k, key));
         }
     }
