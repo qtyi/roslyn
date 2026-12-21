@@ -6,6 +6,7 @@ Imports System.Threading
 Imports Microsoft.CodeAnalysis.Execution
 Imports Microsoft.CodeAnalysis.Host.Mef
 Imports Microsoft.CodeAnalysis.Options
+Imports Roslyn.Utilities
 
 Namespace Microsoft.CodeAnalysis.VisualBasic.Execution
     <ExportLanguageService(GetType(IOptionsSerializationService), LanguageNames.VisualBasic), [Shared]>
@@ -17,7 +18,7 @@ Namespace Microsoft.CodeAnalysis.VisualBasic.Execution
 
             Dim vbOptions = DirectCast(options, VisualBasicCompilationOptions)
 
-            writer.WriteValue(vbOptions.GlobalImports.Select(Function(g) g.Name).ToArray())
+            writer.WriteValue(vbOptions.GlobalImports.NullToEmpty().Select(Function(g) g?.Name).ToArray())
             writer.WriteString(vbOptions.RootNamespace)
             writer.WriteInt32(vbOptions.OptionStrict)
             writer.WriteBoolean(vbOptions.OptionInfer)
@@ -84,7 +85,7 @@ Namespace Microsoft.CodeAnalysis.VisualBasic.Execution
                 publicSign, friendAccessibleAssemblyPublicKeys, xmlReferenceResolver, sourceReferenceResolver, metadataReferenceResolver,
                 assemblyIdentityComparer, strongNameProvider, cancellationToken)
 
-            Dim globalImports = GlobalImport.Parse(reader.ReadArray(Of String)())
+            Dim globalImports = GlobalImport.Parse(reader.ReadArray(Of String)().WhereNotNull())
             Dim rootNamespace = reader.ReadString()
             Dim optionStrict = CType(reader.ReadInt32(), OptionStrict)
             Dim optionInfer = reader.ReadBoolean()
