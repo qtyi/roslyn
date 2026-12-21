@@ -2,8 +2,6 @@
 // The .NET Foundation licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for more information.
 
-#nullable disable
-
 using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
@@ -456,7 +454,7 @@ public class A
                 assemblyName: "John",
                 parseOptions: parseOptions);
 
-            Assert.True(other.Assembly.GivesAccessTo(requestor.Assembly));
+            Assert.True(((IAssemblySymbol)other.Assembly).GivesAccessTo(requestor.Assembly));
             Assert.Empty(requestor.GetDiagnostics());
         }
 
@@ -487,7 +485,7 @@ public class A
                 assemblyName: "John",
                 parseOptions: parseOptions);
 
-            Assert.False(other.Assembly.GivesAccessTo(requestor.Assembly));
+            Assert.False(((IAssemblySymbol)other.Assembly).GivesAccessTo(requestor.Assembly));
             requestor.VerifyDiagnostics(
                 // (3,12): error CS0122: 'CAttribute' is inaccessible due to its protection level
                 // [assembly: C()]
@@ -521,7 +519,7 @@ public class A
                 assemblyName: "John",
                 parseOptions: parseOptions);
 
-            Assert.False(other.Assembly.GivesAccessTo(requestor.Assembly));
+            Assert.False(((IAssemblySymbol)other.Assembly).GivesAccessTo(requestor.Assembly));
             requestor.VerifyDiagnostics(
                 // error CS0284: Friend access was granted by 'John, Version=0.0.0.0, Culture=neutral, PublicKeyToken=ce65828c82a341f2',
                 // but the public key of the granting assembly ('Paul, Version=0.0.0.0, Culture=neutral, PublicKeyToken=ce65828c82a341f2')
@@ -565,7 +563,7 @@ namespace ClassLibrary2
                 assemblyName: "John",
                 parseOptions: parseOptions);
 
-            Assert.True(giver.Assembly.GivesAccessTo(requestor.Assembly));
+            Assert.True(((IAssemblySymbol)giver.Assembly).GivesAccessTo(requestor.Assembly));
             Assert.Empty(requestor.GetDiagnostics());
         }
 
@@ -597,7 +595,7 @@ namespace ClassLibrary2
                 options: TestOptions.SigningReleaseDll.WithCryptoKeyFile(s_keyPairFile).WithFriendAccessibleAssemblyPublicKeys("Paul", s_publicKey2),
                 parseOptions: parseOptions);
 
-            Assert.False(giver.Assembly.GivesAccessTo(requestor.Assembly));
+            Assert.False(((IAssemblySymbol)giver.Assembly).GivesAccessTo(requestor.Assembly));
             requestor.VerifyDiagnostics(
                 // (7,15): error CS0284: Friend access was granted by 'Paul, Version=0.0.0.0, Culture=neutral, PublicKeyToken=...',
                 // but the public key of the granting assembly ('...') does not match that specified by the /friendaccessto command-line argument.
@@ -636,7 +634,7 @@ public class A
                 options: TestOptions.SigningReleaseDll.WithFriendAccessibleAssemblyPublicKeys("Paul", s_publicKey),
                 parseOptions: parseOptions);
 
-            Assert.False(giver.Assembly.GivesAccessTo(requestor.Assembly));
+            Assert.False(((IAssemblySymbol)giver.Assembly).GivesAccessTo(requestor.Assembly));
             // In this compiler version all assembly attributes are bound eagerly during strong-name key
             // computation. The internal AssemblyKeyFileAttribute is therefore bound while IVF access is
             // still provisionally granted (the public key is not complete yet), so no CS0122 is reported

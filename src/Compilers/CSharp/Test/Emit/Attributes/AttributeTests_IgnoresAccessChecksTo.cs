@@ -2,8 +2,6 @@
 // The .NET Foundation licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for more information.
 
-#nullable disable
-
 using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
@@ -52,6 +50,31 @@ namespace Microsoft.CodeAnalysis.CSharp.UnitTests
                     "Other",
                     "Other2, PublicKey=" + AssemblyIdentity.PublicKeyToString(publicKey),
                 }, values);
+            });
+        }
+
+        [Fact]
+        public void EmbeddedIgnoresAccessChecksTo_HasAttributeUsageMetadata()
+        {
+            var comp = CreateCompilation(
+                @"class A {}",
+                options: TestOptions.DebugDll.WithFriendAccessibleAssemblyPublicKeys("Other", ImmutableArray<byte>.Empty));
+
+            comp.VerifyDiagnostics();
+            CompileAndVerify(comp, symbolValidator: m =>
+            {
+                // The symbol validator reads symbols imported from the emitted metadata.
+                var type = (NamedTypeSymbol)m.ContainingAssembly.GlobalNamespace.GetMember("System.Runtime.CompilerServices.IgnoresAccessChecksToAttribute");
+                Assert.NotNull(type);
+
+                var usage = type.GetAttributeUsageInfo();
+                Assert.True(usage.HasValidAttributeTargets);
+                Assert.Equal(AttributeTargets.Assembly, usage.ValidTargets);
+                Assert.True(usage.AllowMultiple);
+                Assert.False(usage.Inherited);
+
+                var attributeUsage = type.GetAttributes().Single(a => a.AttributeClass.Name == "AttributeUsageAttribute");
+                Assert.Equal((int)AttributeTargets.Assembly, attributeUsage.CommonConstructorArguments[0].Value);
             });
         }
 
@@ -113,7 +136,7 @@ namespace Microsoft.CodeAnalysis.CSharp.UnitTests
             AssertEx.Equal(firstValues, secondValues);
             return;
 
-            static void CaptureValues(AssemblySymbol assembly, out string[] values)
+            void CaptureValues(AssemblySymbol assembly, out string[] values)
             {
                 values = assembly.GetAttributes("System.Runtime.CompilerServices", "IgnoresAccessChecksToAttribute")
                     .Select(a => (string)a.CommonConstructorArguments[0].Value)
