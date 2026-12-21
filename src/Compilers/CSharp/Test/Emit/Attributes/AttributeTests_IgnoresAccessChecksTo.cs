@@ -56,6 +56,31 @@ namespace Microsoft.CodeAnalysis.CSharp.UnitTests
         }
 
         [Fact]
+        public void EmbeddedIgnoresAccessChecksTo_HasAttributeUsageMetadata()
+        {
+            var comp = CreateCompilation(
+                @"class A {}",
+                options: TestOptions.DebugDll.WithFriendAccessibleAssemblyPublicKeys("Other", ImmutableArray<byte>.Empty));
+
+            comp.VerifyDiagnostics();
+            CompileAndVerify(comp, symbolValidator: m =>
+            {
+                // The symbol validator reads symbols imported from the emitted metadata.
+                var type = (NamedTypeSymbol)m.ContainingAssembly.GlobalNamespace.GetMember("System.Runtime.CompilerServices.IgnoresAccessChecksToAttribute");
+                Assert.NotNull(type);
+
+                var usage = type.GetAttributeUsageInfo();
+                Assert.True(usage.HasValidAttributeTargets);
+                Assert.Equal(AttributeTargets.Assembly, usage.ValidTargets);
+                Assert.True(usage.AllowMultiple);
+                Assert.False(usage.Inherited);
+
+                var attributeUsage = type.GetAttributes().Single(a => a.AttributeClass.Name == "AttributeUsageAttribute");
+                Assert.Equal((int)AttributeTargets.Assembly, attributeUsage.CommonConstructorArguments[0].Value);
+            });
+        }
+
+        [Fact]
         public void IgnoresAccessChecksTo_MultipleKeysForSameAssembly()
         {
             var publicKey = SigningTestHelpers.PublicKey;

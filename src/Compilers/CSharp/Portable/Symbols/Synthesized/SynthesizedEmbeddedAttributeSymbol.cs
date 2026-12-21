@@ -166,6 +166,14 @@ namespace Microsoft.CodeAnalysis.CSharp.Symbols
             AddSynthesizedAttribute(
                 ref attributes,
                 moduleBuilder.SynthesizeEmbeddedAttribute());
+
+            var usageInfo = GetAttributeUsageInfo();
+            if (usageInfo != AttributeUsageInfo.Default)
+            {
+                AddSynthesizedAttribute(
+                    ref attributes,
+                    moduleBuilder.Compilation.SynthesizeAttributeUsageAttribute(usageInfo.ValidTargets, usageInfo.AllowMultiple, usageInfo.Inherited));
+            }
         }
     }
 
