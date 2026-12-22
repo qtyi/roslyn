@@ -1675,7 +1675,7 @@ lVbRuntimePlus:
                 Dim identity As AssemblyIdentity = Nothing
                 Dim parts As AssemblyIdentityParts
                 If Not AssemblyIdentity.TryParseDisplayName(displayName, identity, parts) Then
-                    AddDiagnostic(diagnostics, ERRID.WRN_InvalidAssemblyName, displayName)
+                    AddDiagnostic(diagnostics, ERRID.ERR_FriendAssemblyNameInvalid, displayName)
                     Continue For
                 End If
 
