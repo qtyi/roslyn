@@ -1,4 +1,4 @@
-﻿' Licensed to the .NET Foundation under one or more agreements.
+' Licensed to the .NET Foundation under one or more agreements.
 ' The .NET Foundation licenses this file to you under the MIT license.
 ' See the LICENSE file in the project root for more information.
 
@@ -1732,7 +1732,10 @@ lVbRuntimePlus:
                 Dim identity As AssemblyIdentity = Nothing
                 Dim parts As AssemblyIdentityParts
                 If Not AssemblyIdentity.TryParseDisplayName(displayName, identity, parts) Then
-                    AddDiagnostic(diagnostics, ERRID.WRN_InvalidAssemblyName, displayName)
+                    ' Match the diagnostic produced when an invalid name is used in an
+                    ' InternalsVisibleTo attribute (which is how an MSBuild InternalsVisibleTo
+                    ' item's Include value reaches the compiler).
+                    AddDiagnostic(diagnostics, ERRID.ERR_FriendAssemblyNameInvalid, displayName)
                     Continue For
                 End If
 

@@ -1,4 +1,4 @@
-﻿' Licensed to the .NET Foundation under one or more agreements.
+' Licensed to the .NET Foundation under one or more agreements.
 ' The .NET Foundation licenses this file to you under the MIT license.
 ' See the LICENSE file in the project root for more information.
 
@@ -126,9 +126,19 @@ End Class")
             Dim args = DefaultParse(
                 {"/nologo", "/t:library", "/friendaccessto:""Paul, Version=1.0.0.0""", source.Path}, dir.Path)
 
-            Assert.NotEmpty(args.Errors)
+            ' Same diagnostic as Assembly: InternalsVisibleTo("Paul, Version=1.0.0.0").
+            args.Errors.Verify(Diagnostic(ERRID.ERR_FriendAssemblyBadArguments).WithArguments("Paul, Version=1.0.0.0"))
             Assert.Empty(args.FriendAccessibleAssemblies)
             Assert.Empty(args.CompilationOptions.FriendAccessibleAssemblyPublicKeys)
+
+            ' An unparseable assembly name is an error, exactly like the same value in an
+            ' InternalsVisibleTo attribute generated from an MSBuild InternalsVisibleTo item.
+            Dim invalidName = DefaultParse(
+                {"/nologo", "/t:library", "/friendaccessto:""a'b'c""", source.Path}, dir.Path)
+
+            invalidName.Errors.Verify(Diagnostic(ERRID.ERR_FriendAssemblyNameInvalid).WithArguments("a'b'c"))
+            Assert.Empty(invalidName.FriendAccessibleAssemblies)
+            Assert.Empty(invalidName.CompilationOptions.FriendAccessibleAssemblyPublicKeys)
         End Sub
 
         <Fact>

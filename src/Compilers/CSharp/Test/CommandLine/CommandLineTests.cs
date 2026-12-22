@@ -1,4 +1,4 @@
-﻿// Licensed to the .NET Foundation under one or more agreements.
+// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for more information.
 
@@ -202,9 +202,23 @@ namespace Microsoft.CodeAnalysis.CSharp.CommandLine.UnitTests
                 baseDirectory: dir.Path,
                 sdkDirectory: null);
 
-            Assert.NotEmpty(args.Errors);
+            args.Errors.Verify(
+                // Same diagnostic as [assembly: InternalsVisibleTo("Paul, Version=1.0.0.0")].
+                Diagnostic(ErrorCode.ERR_FriendAssemblyBadArgs).WithArguments("Paul, Version=1.0.0.0"));
             Assert.Empty(args.FriendAccessibleAssemblies);
             Assert.Empty(args.CompilationOptions.FriendAccessibleAssemblyPublicKeys);
+
+            // An unparseable assembly name is a non-fatal warning, exactly like the same
+            // value in an InternalsVisibleTo attribute generated from MSBuild Include.
+            var invalidName = CSharpCommandLineParser.Default.Parse(
+                new[] { "/nologo", "/t:library", "/friendaccessto:\"a'b'c\"", source.Path },
+                baseDirectory: dir.Path,
+                sdkDirectory: null);
+
+            invalidName.Errors.Verify(
+                Diagnostic(ErrorCode.WRN_InvalidAssemblyName).WithArguments("a'b'c"));
+            Assert.Empty(invalidName.FriendAccessibleAssemblies);
+            Assert.Empty(invalidName.CompilationOptions.FriendAccessibleAssemblyPublicKeys);
         }
 
         [ConditionalFact(typeof(WindowsDesktopOnly))]
