@@ -11,7 +11,7 @@
 
     <QtyiWikiUrl>https://github.com/qtyi/roslyn/wiki/NuGet-Packages</QtyiWikiUrl>
     <Authors>Qtyi</Authors>
-    <Owners>qtyi</Owners>
+    <Owners>Qtyi</Owners>
     <Copyright>© Qtyi and Contributors</Copyright>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PackageRequireLicenseAcceptance>true</PackageRequireLicenseAcceptance>
