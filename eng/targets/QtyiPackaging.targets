@@ -46,6 +46,14 @@
     <QtyiPackageDescription>MSBuild compiler toolset for the Qtyi Roslyn fork $(QtyiPackageVersion): csc, vbc, VBCSCompiler, csi, MSBuild tasks/targets and compiler assemblies. Enables InternalsVisibleFrom to be passed to the compilers as /friendaccessto. Unofficial fork based on Microsoft's Microsoft.Net.Compilers.Toolset $(QtyiPackageVersion); not affiliated with Microsoft. Assembly names and namespaces are unchanged from Roslyn. More details at $(QtyiWikiUrl).</QtyiPackageDescription>
   </PropertyGroup>
 
+  <!-- 3.0.0 predates Microsoft.Net.Compilers.Toolset; its official counterpart is the legacy
+       Microsoft.Net.Compilers package (NuspecPackageId=Microsoft.Net.Compilers). -->
+  <PropertyGroup Condition="'$(QtyiPackaging)' == 'true' and ('$(_QtyiOriginalNuspecPackageId)' == 'Microsoft.Net.Compilers' or '$(_QtyiOriginalPackageId)' == 'Microsoft.Net.Compilers' or '$(MSBuildProjectName)' == 'Microsoft.Net.Compilers.Package')">
+    <QtyiPackageId>Qtyi.Roslyn.InternalsVisibleFrom.Compilers.Toolset</QtyiPackageId>
+    <QtyiOfficialPackageId>Microsoft.Net.Compilers</QtyiOfficialPackageId>
+    <QtyiPackageDescription>MSBuild compiler toolset for the Qtyi Roslyn fork $(QtyiPackageVersion): csc, vbc, VBCSCompiler, csi, MSBuild tasks/targets and compiler assemblies. Enables InternalsVisibleFrom to be passed to the compilers as /friendaccessto. Unofficial fork based on Microsoft's Microsoft.Net.Compilers $(QtyiPackageVersion); not affiliated with Microsoft. Assembly names and namespaces are unchanged from Roslyn. More details at $(QtyiWikiUrl).</QtyiPackageDescription>
+  </PropertyGroup>
+
   <PropertyGroup Condition="'$(QtyiPackaging)' == 'true' and ('$(_QtyiOriginalPackageId)' == 'Microsoft.CodeAnalysis.Common' or '$(_QtyiOriginalNuspecPackageId)' == 'Microsoft.CodeAnalysis.Common' or '$(MSBuildProjectName)' == 'Microsoft.CodeAnalysis' or '$(AssemblyName)' == 'Microsoft.CodeAnalysis')">
     <QtyiPackageId>Qtyi.Roslyn.InternalsVisibleFrom.Common</QtyiPackageId>
     <QtyiOfficialPackageId>Microsoft.CodeAnalysis.Common</QtyiOfficialPackageId>
@@ -94,14 +102,14 @@
   </ItemGroup>
 
   <!-- NuGet only auto-imports build/<PackageId>.props. Add the Qtyi-named alias for
-       the Toolset package while keeping the original Roslyn props filenames. 3.x
-       Toolset projects only have build\Microsoft.Net.Compilers.Toolset.props, so
-       reuse it for the buildMultiTargeting alias too. -->
+       the Toolset package while keeping the original Roslyn props filenames. 3.0.0
+       ships the legacy Microsoft.Net.Compilers package, which only has
+       build\Microsoft.Net.Compilers.props; reuse it for the buildMultiTargeting alias too. -->
   <ItemGroup Condition="'$(QtyiPackaging)' == 'true' and '$(QtyiPackageId)' == 'Qtyi.Roslyn.InternalsVisibleFrom.Compilers.Toolset'">
-    <None Include="build\Microsoft.Net.Compilers.Toolset.props"
+    <None Include="build\Microsoft.Net.Compilers.props"
           Pack="true"
           PackagePath="build\$(QtyiPackageId).props" />
-    <None Include="build\Microsoft.Net.Compilers.Toolset.props"
+    <None Include="build\Microsoft.Net.Compilers.props"
           Pack="true"
           PackagePath="buildMultiTargeting\$(QtyiPackageId).props" />
   </ItemGroup>

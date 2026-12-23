@@ -20,8 +20,8 @@ if (-not $OutputDirectory) {
 }
 New-Item -ItemType Directory -Force -Path $OutputDirectory | Out-Null
 
-# 3.0.0 predates Microsoft.Net.Compilers.Toolset (introduced in 3.1.0), so the
-# Qtyi.Roslyn.InternalsVisibleFrom.Compilers.Toolset package cannot be produced here.
+# 3.0.0 predates Microsoft.Net.Compilers.Toolset (introduced in 3.1.0); its official
+# counterpart is the legacy Microsoft.Net.Compilers package, mapped to the Toolset Qtyi package.
 $projects = @(
     'src\Compilers\Core\Portable\Microsoft.CodeAnalysis.csproj',
     'src\Compilers\CSharp\Portable\Microsoft.CodeAnalysis.CSharp.csproj',
@@ -30,7 +30,8 @@ $projects = @(
     'src\Workspaces\CSharp\Portable\Microsoft.CodeAnalysis.CSharp.Workspaces.csproj',
     'src\Workspaces\VisualBasic\Portable\Microsoft.CodeAnalysis.VisualBasic.Workspaces.vbproj',
     'src\NuGet\Microsoft.CodeAnalysis.Compilers.Package.csproj',
-    'src\NuGet\Microsoft.CodeAnalysis.Package.csproj'
+    'src\NuGet\Microsoft.CodeAnalysis.Package.csproj',
+    'src\NuGet\Microsoft.Net.Compilers\Microsoft.Net.Compilers.Package.csproj'
 )
 
 $properties = @(
@@ -64,6 +65,7 @@ foreach ($project in $projects) {
         '*Microsoft.CodeAnalysis.csproj' { 'Qtyi.Roslyn.InternalsVisibleFrom.Common' }
         '*Microsoft.CodeAnalysis.Compilers.Package.csproj' { 'Qtyi.Roslyn.InternalsVisibleFrom.Compilers' }
         '*Microsoft.CodeAnalysis.Package.csproj' { 'Qtyi.Roslyn.InternalsVisibleFrom' }
+        '*Microsoft.Net.Compilers.Package.csproj' { 'Qtyi.Roslyn.InternalsVisibleFrom.Compilers.Toolset' }
     }
     Get-ChildItem -Path $OutputDirectory -Filter "$packageId.$version.nupkg" -ErrorAction SilentlyContinue | Remove-Item -Force
 
