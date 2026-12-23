@@ -1,0 +1,128 @@
+<!-- Qtyi Roslyn NuGet packaging metadata.
+     Applied only when QtyiPackaging=true so normal official package builds are unchanged. -->
+<Project>
+  <PropertyGroup>
+    <QtyiPackageVersion Condition="'$(QtyiPackageVersion)' == ''">$(VersionPrefix)</QtyiPackageVersion>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(QtyiPackaging)' == 'true'">
+    <_QtyiOriginalPackageId>$(PackageId)</_QtyiOriginalPackageId>
+    <_QtyiOriginalNuspecPackageId>$(NuspecPackageId)</_QtyiOriginalNuspecPackageId>
+
+    <QtyiWikiUrl>https://github.com/qtyi/roslyn/wiki/NuGet-Packages</QtyiWikiUrl>
+    <Authors>Qtyi</Authors>
+    <Owners>qtyi</Owners>
+    <Copyright>© Qtyi and Contributors</Copyright>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageRequireLicenseAcceptance>true</PackageRequireLicenseAcceptance>
+    <PackageProjectUrl>https://github.com/qtyi/roslyn</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/qtyi/roslyn</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageTags>qtyi roslyn internalsvisiblefrom internalsvisibleto friend-assembly codeanalysis compiler csharp visualbasic workspaces</PackageTags>
+    <PackageIcon />
+    <PackageReadmeFile />
+    <!-- 3.0-3.3 Roslyn/Arcade set legacy icon and license URLs; keep Qtyi packages icon-free and MIT-only. -->
+    <PackageIconUrl />
+    <PackageLicenseUrl />
+    <PackageVersion>$(QtyiPackageVersion)</PackageVersion>
+    <Version>$(QtyiPackageVersion)</Version>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(QtyiPackaging)' == 'true' and ('$(_QtyiOriginalPackageId)' == 'Microsoft.CodeAnalysis' or '$(_QtyiOriginalNuspecPackageId)' == 'Microsoft.CodeAnalysis' or '$(MSBuildProjectName)' == 'Microsoft.CodeAnalysis.Package')">
+    <QtyiPackageId>Qtyi.Roslyn.InternalsVisibleFrom</QtyiPackageId>
+    <QtyiOfficialPackageId>Microsoft.CodeAnalysis</QtyiOfficialPackageId>
+    <QtyiPackageDescription>All-in-one metapackage for the Qtyi Roslyn fork with InternalsVisibleFrom (/friendaccessto) support. References the C# and Visual Basic Workspaces packages for Roslyn $(QtyiPackageVersion); contains no assemblies itself. Unofficial fork based on Microsoft's Microsoft.CodeAnalysis $(QtyiPackageVersion); not affiliated with Microsoft. Assembly names and namespaces are unchanged from Roslyn. More details at $(QtyiWikiUrl).</QtyiPackageDescription>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(QtyiPackaging)' == 'true' and ('$(_QtyiOriginalPackageId)' == 'Microsoft.CodeAnalysis.Compilers' or '$(_QtyiOriginalNuspecPackageId)' == 'Microsoft.CodeAnalysis.Compilers' or '$(MSBuildProjectName)' == 'Microsoft.CodeAnalysis.Compilers.Package')">
+    <QtyiPackageId>Qtyi.Roslyn.InternalsVisibleFrom.Compilers</QtyiPackageId>
+    <QtyiOfficialPackageId>Microsoft.CodeAnalysis.Compilers</QtyiOfficialPackageId>
+    <QtyiPackageDescription>Metapackage referencing the Qtyi C# and Visual Basic compiler packages for Roslyn $(QtyiPackageVersion). Provides InternalsVisibleFrom (/friendaccessto) support without Workspaces; contains no assemblies itself. Unofficial fork based on Microsoft's Microsoft.CodeAnalysis.Compilers $(QtyiPackageVersion); not affiliated with Microsoft. Assembly names and namespaces are unchanged from Roslyn. More details at $(QtyiWikiUrl).</QtyiPackageDescription>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(QtyiPackaging)' == 'true' and ('$(_QtyiOriginalPackageId)' == 'Microsoft.Net.Compilers.Toolset' or '$(_QtyiOriginalNuspecPackageId)' == 'Microsoft.Net.Compilers.Toolset' or '$(MSBuildProjectName)' == 'Microsoft.Net.Compilers.Toolset.Package')">
+    <QtyiPackageId>Qtyi.Roslyn.InternalsVisibleFrom.Compilers.Toolset</QtyiPackageId>
+    <QtyiOfficialPackageId>Microsoft.Net.Compilers.Toolset</QtyiOfficialPackageId>
+    <QtyiPackageDescription>MSBuild compiler toolset for the Qtyi Roslyn fork $(QtyiPackageVersion): csc, vbc, VBCSCompiler, csi, MSBuild tasks/targets and compiler assemblies. Enables InternalsVisibleFrom to be passed to the compilers as /friendaccessto. Unofficial fork based on Microsoft's Microsoft.Net.Compilers.Toolset $(QtyiPackageVersion); not affiliated with Microsoft. Assembly names and namespaces are unchanged from Roslyn. More details at $(QtyiWikiUrl).</QtyiPackageDescription>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(QtyiPackaging)' == 'true' and ('$(_QtyiOriginalPackageId)' == 'Microsoft.CodeAnalysis.Common' or '$(_QtyiOriginalNuspecPackageId)' == 'Microsoft.CodeAnalysis.Common' or '$(MSBuildProjectName)' == 'Microsoft.CodeAnalysis' or '$(AssemblyName)' == 'Microsoft.CodeAnalysis')">
+    <QtyiPackageId>Qtyi.Roslyn.InternalsVisibleFrom.Common</QtyiPackageId>
+    <QtyiOfficialPackageId>Microsoft.CodeAnalysis.Common</QtyiOfficialPackageId>
+    <QtyiPackageDescription>Core compiler API assembly (Microsoft.CodeAnalysis.dll) for the Qtyi Roslyn fork $(QtyiPackageVersion), including the shared InternalsVisibleFrom infrastructure. Unofficial fork based on Microsoft's Microsoft.CodeAnalysis.Common $(QtyiPackageVersion); not affiliated with Microsoft. Assembly names and namespaces are unchanged from Roslyn. More details at $(QtyiWikiUrl).</QtyiPackageDescription>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(QtyiPackaging)' == 'true' and ('$(_QtyiOriginalPackageId)' == 'Microsoft.CodeAnalysis.CSharp' or '$(_QtyiOriginalNuspecPackageId)' == 'Microsoft.CodeAnalysis.CSharp' or '$(MSBuildProjectName)' == 'Microsoft.CodeAnalysis.CSharp')">
+    <QtyiPackageId>Qtyi.Roslyn.InternalsVisibleFrom.CSharp</QtyiPackageId>
+    <QtyiOfficialPackageId>Microsoft.CodeAnalysis.CSharp</QtyiOfficialPackageId>
+    <QtyiPackageDescription>C# compiler assembly (Microsoft.CodeAnalysis.CSharp.dll) for the Qtyi Roslyn fork $(QtyiPackageVersion), including /friendaccessto command-line, option and friend-access support. Unofficial fork based on Microsoft's Microsoft.CodeAnalysis.CSharp $(QtyiPackageVersion); not affiliated with Microsoft. Assembly names and namespaces are unchanged from Roslyn. More details at $(QtyiWikiUrl).</QtyiPackageDescription>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(QtyiPackaging)' == 'true' and ('$(_QtyiOriginalPackageId)' == 'Microsoft.CodeAnalysis.VisualBasic' or '$(_QtyiOriginalNuspecPackageId)' == 'Microsoft.CodeAnalysis.VisualBasic' or '$(MSBuildProjectName)' == 'Microsoft.CodeAnalysis.VisualBasic')">
+    <QtyiPackageId>Qtyi.Roslyn.InternalsVisibleFrom.VisualBasic</QtyiPackageId>
+    <QtyiOfficialPackageId>Microsoft.CodeAnalysis.VisualBasic</QtyiOfficialPackageId>
+    <QtyiPackageDescription>Visual Basic compiler assembly (Microsoft.CodeAnalysis.VisualBasic.dll) for the Qtyi Roslyn fork $(QtyiPackageVersion), including /friendaccessto command-line, option and friend-access support. Unofficial fork based on Microsoft's Microsoft.CodeAnalysis.VisualBasic $(QtyiPackageVersion); not affiliated with Microsoft. Assembly names and namespaces are unchanged from Roslyn. More details at $(QtyiWikiUrl).</QtyiPackageDescription>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(QtyiPackaging)' == 'true' and ('$(_QtyiOriginalPackageId)' == 'Microsoft.CodeAnalysis.Workspaces.Common' or '$(_QtyiOriginalNuspecPackageId)' == 'Microsoft.CodeAnalysis.Workspaces.Common' or '$(MSBuildProjectName)' == 'Microsoft.CodeAnalysis.Workspaces')">
+    <QtyiPackageId>Qtyi.Roslyn.InternalsVisibleFrom.Workspaces</QtyiPackageId>
+    <QtyiOfficialPackageId>Microsoft.CodeAnalysis.Workspaces.Common</QtyiOfficialPackageId>
+    <QtyiPackageDescription>Shared Workspaces APIs (Microsoft.CodeAnalysis.Workspaces.dll) for the Qtyi Roslyn fork $(QtyiPackageVersion), including compilation-option serialization plumbing. Unofficial fork based on Microsoft's Microsoft.CodeAnalysis.Workspaces.Common $(QtyiPackageVersion); not affiliated with Microsoft. Assembly names and namespaces are unchanged from Roslyn. More details at $(QtyiWikiUrl).</QtyiPackageDescription>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(QtyiPackaging)' == 'true' and ('$(_QtyiOriginalPackageId)' == 'Microsoft.CodeAnalysis.CSharp.Workspaces' or '$(_QtyiOriginalNuspecPackageId)' == 'Microsoft.CodeAnalysis.CSharp.Workspaces' or '$(MSBuildProjectName)' == 'Microsoft.CodeAnalysis.CSharp.Workspaces')">
+    <QtyiPackageId>Qtyi.Roslyn.InternalsVisibleFrom.Workspaces.CSharp</QtyiPackageId>
+    <QtyiOfficialPackageId>Microsoft.CodeAnalysis.CSharp.Workspaces</QtyiOfficialPackageId>
+    <QtyiPackageDescription>C# Workspaces services (Microsoft.CodeAnalysis.CSharp.Workspaces.dll) for the Qtyi Roslyn fork $(QtyiPackageVersion), including CSharpOptionsSerializationService. Unofficial fork based on Microsoft's Microsoft.CodeAnalysis.CSharp.Workspaces $(QtyiPackageVersion); not affiliated with Microsoft. Assembly names and namespaces are unchanged from Roslyn. More details at $(QtyiWikiUrl).</QtyiPackageDescription>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(QtyiPackaging)' == 'true' and ('$(_QtyiOriginalPackageId)' == 'Microsoft.CodeAnalysis.VisualBasic.Workspaces' or '$(_QtyiOriginalNuspecPackageId)' == 'Microsoft.CodeAnalysis.VisualBasic.Workspaces' or '$(MSBuildProjectName)' == 'Microsoft.CodeAnalysis.VisualBasic.Workspaces')">
+    <QtyiPackageId>Qtyi.Roslyn.InternalsVisibleFrom.Workspaces.VisualBasic</QtyiPackageId>
+    <QtyiOfficialPackageId>Microsoft.CodeAnalysis.VisualBasic.Workspaces</QtyiOfficialPackageId>
+    <QtyiPackageDescription>Visual Basic Workspaces services (Microsoft.CodeAnalysis.VisualBasic.Workspaces.dll) for the Qtyi Roslyn fork $(QtyiPackageVersion), including VisualBasicOptionsSerializationService and the null GlobalImports fix. Unofficial fork based on Microsoft's Microsoft.CodeAnalysis.VisualBasic.Workspaces $(QtyiPackageVersion); not affiliated with Microsoft. Assembly names and namespaces are unchanged from Roslyn. More details at $(QtyiWikiUrl).</QtyiPackageDescription>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(QtyiPackaging)' == 'true' and '$(QtyiPackageId)' != ''">
+    <PackageId>$(QtyiPackageId)</PackageId>
+    <NuspecPackageId Condition="'$(_QtyiOriginalNuspecPackageId)' != ''">$(QtyiPackageId)</NuspecPackageId>
+    <PackageDescription>$(QtyiPackageDescription)</PackageDescription>
+  </PropertyGroup>
+
+  <ItemGroup Condition="'$(QtyiPackaging)' == 'true' and '$(QtyiPackageId)' != ''">
+    <None Remove="$(PackageIconFullPath)" />
+    <None Update="$(PackageIconFullPath)" Pack="false" />
+  </ItemGroup>
+
+  <!-- NuGet only auto-imports build/<PackageId>.props. Add the Qtyi-named alias for
+       the Toolset package while keeping the original Roslyn props filenames. 3.x
+       Toolset projects only have build\Microsoft.Net.Compilers.Toolset.props, so
+       reuse it for the buildMultiTargeting alias too. -->
+  <ItemGroup Condition="'$(QtyiPackaging)' == 'true' and '$(QtyiPackageId)' == 'Qtyi.Roslyn.InternalsVisibleFrom.Compilers.Toolset'">
+    <None Include="build\Microsoft.Net.Compilers.Toolset.props"
+          Pack="true"
+          PackagePath="build\$(QtyiPackageId).props" />
+    <None Include="build\Microsoft.Net.Compilers.Toolset.props"
+          Pack="true"
+          PackagePath="buildMultiTargeting\$(QtyiPackageId).props" />
+  </ItemGroup>
+
+  <!-- Roslyn appends its own package-description footer (aka.ms link and commit URL) in
+       _AppendCommonPackageDescription. Restore the Qtyi description after that target so
+       Qtyi packages only carry the Qtyi wiki link and metadata. -->
+  <Target Name="_ApplyQtyiPackageDescription"
+          AfterTargets="_AppendCommonPackageDescription"
+          BeforeTargets="InitializeStandardNuspecProperties;GenerateNuspec"
+          Condition="'$(QtyiPackaging)' == 'true' and '$(QtyiPackageDescription)' != ''">
+    <PropertyGroup>
+      <PackageDescription>$(QtyiPackageDescription)</PackageDescription>
+    </PropertyGroup>
+  </Target>
+
+  <Target Name="_SetQtyiRepositoryBranch"
+          BeforeTargets="InitializeStandardNuspecProperties;GenerateNuspec"
+          Condition="'$(QtyiPackaging)' == 'true' and '$(QtyiRepositoryBranch)' != ''">
+    <PropertyGroup>
+      <RepositoryBranch>$(QtyiRepositoryBranch)</RepositoryBranch>
+    </PropertyGroup>
+  </Target>
+</Project>
