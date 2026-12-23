@@ -17,4 +17,5 @@
 
   <Import Project="Sdk.targets" Sdk="Microsoft.DotNet.Arcade.Sdk" />
   <Import Project="eng\targets\Imports.targets" />
+  <Import Project="eng\targets\QtyiPackaging.targets" />
 </Project>
