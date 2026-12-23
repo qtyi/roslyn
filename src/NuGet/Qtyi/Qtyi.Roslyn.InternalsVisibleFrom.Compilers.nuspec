@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<package xmlns="http://schemas.microsoft.com/packaging/2013/05/nuspec.xsd">
+  <metadata>
+    <id>Qtyi.Roslyn.InternalsVisibleFrom.Compilers</id>
+    <version>$version$</version>
+    <authors>Qtyi</authors>
+    <owners>qtyi</owners>
+    <requireLicenseAcceptance>true</requireLicenseAcceptance>
+    <license type="expression">MIT</license>
+    <projectUrl>https://github.com/qtyi/roslyn</projectUrl>
+    <description>Metapackage referencing the Qtyi C# and Visual Basic compiler packages for Roslyn 2.9.0. Provides InternalsVisibleFrom (/friendaccessto) support without Workspaces; contains no assemblies itself. Unofficial fork based on Microsoft's Microsoft.CodeAnalysis.Compilers 2.9.0; not affiliated with Microsoft. Assembly names and namespaces are unchanged from Roslyn. More details at https://github.com/qtyi/roslyn/wiki/NuGet-Packages.</description>
+    <copyright>© Qtyi and Contributors</copyright>
+    <tags>qtyi roslyn internalsvisiblefrom internalsvisibleto friend-assembly codeanalysis compiler csharp visualbasic workspaces</tags>
+    <serviceable>true</serviceable>
+    <repository type="git" url="https://github.com/qtyi/roslyn" branch="$repositoryBranch$" commit="$repositoryCommit$" />
+    <dependencies>
+      <dependency id="Qtyi.Roslyn.InternalsVisibleFrom.CSharp" version="[$version$]" />
+      <dependency id="Qtyi.Roslyn.InternalsVisibleFrom.VisualBasic" version="[$version$]" />
+    </dependencies>
+  </metadata>
+  <files>
+    <file src="$thirdPartyNoticesPath$" target="" />
+  </files>
+</package>
