@@ -125,4 +125,16 @@
       <RepositoryBranch>$(QtyiRepositoryBranch)</RepositoryBranch>
     </PropertyGroup>
   </Target>
+
+  <!-- Qtyi packages depend on each other with exact version ranges ([v, v]). -->
+  <Target Name="_QtyiPinProjectReferenceVersions"
+          AfterTargets="_GetProjectReferenceVersions"
+          BeforeTargets="GenerateNuspec"
+          Condition="'$(QtyiPackaging)' == 'true'">
+    <ItemGroup>
+      <_ProjectReferencesWithVersions Update="@(_ProjectReferencesWithVersions)">
+        <ProjectVersion>[$([MSBuild]::Escape($(QtyiPackageVersion))), $([MSBuild]::Escape($(QtyiPackageVersion)))]</ProjectVersion>
+      </_ProjectReferencesWithVersions>
+    </ItemGroup>
+  </Target>
 </Project>
