@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<package xmlns="http://schemas.microsoft.com/packaging/2013/05/nuspec.xsd">
+  <metadata>
+    <id>Qtyi.Roslyn.InternalsVisibleFrom.Workspaces</id>
+    <version>$version$</version>
+    <authors>Qtyi</authors>
+    <owners>qtyi</owners>
+    <requireLicenseAcceptance>true</requireLicenseAcceptance>
+    <license type="expression">MIT</license>
+    <projectUrl>https://github.com/qtyi/roslyn</projectUrl>
+    <description>Shared Workspaces APIs (Microsoft.CodeAnalysis.Workspaces.dll) for the Qtyi Roslyn fork 2.8.2, including compilation-option serialization plumbing. Unofficial fork based on Microsoft's Microsoft.CodeAnalysis.Workspaces.Common 2.8.2; not affiliated with Microsoft. Assembly names and namespaces are unchanged from Roslyn. More details at https://github.com/qtyi/roslyn/wiki/NuGet-Packages.</description>
+    <copyright>© Qtyi and Contributors</copyright>
+    <tags>qtyi roslyn internalsvisiblefrom internalsvisibleto friend-assembly codeanalysis compiler csharp visualbasic workspaces</tags>
+    <serviceable>true</serviceable>
+    <repository type="git" url="https://github.com/qtyi/roslyn" branch="$repositoryBranch$" commit="$repositoryCommit$" />
+    <dependencies>
+      <group targetFramework="netstandard1.3">
+        <dependency id="Qtyi.Roslyn.InternalsVisibleFrom.Common" version="[$version$]" />
+        <dependency id="System.Composition" version="$SystemCompositionVersion$" />
+        <dependency id="System.Diagnostics.Contracts" version="$SystemDiagnosticsContractsVersion$" />
+        <dependency id="System.Linq.Parallel" version="$SystemLinqParallelVersion$" />
+        <dependency id="System.ObjectModel" version="$SystemObjectModelVersion$" />
+        <dependency id="System.Text.RegularExpressions" version="$SystemTextRegularExpressionsVersion$" />
+        <dependency id="System.Threading.Tasks.Parallel" version="$SystemThreadingTasksParallelVersion$" />
+      </group>
+      <group targetFramework="net46">
+        <dependency id="Qtyi.Roslyn.InternalsVisibleFrom.Common" version="[$version$]" />
+        <dependency id="System.Composition" version="$SystemCompositionVersion$" />
+      </group>
+    </dependencies>
+  </metadata>
+  <files>
+    <file src="Dlls\Workspaces.Desktop\Microsoft.CodeAnalysis.Workspaces.Desktop.dll" target="lib\net46" />
+    <file src="Dlls\Workspaces.Desktop\Microsoft.CodeAnalysis.Workspaces.Desktop.xml" target="lib\net46" />
+    <file src="Dlls\Workspaces.Desktop\Microsoft.CodeAnalysis.Workspaces.Desktop.pdb*" target="lib\net46" />
+    <file src="Dlls\Workspaces\Microsoft.CodeAnalysis.Workspaces.dll" target="lib\net46" />
+    <file src="Dlls\Workspaces\Microsoft.CodeAnalysis.Workspaces.xml" target="lib\net46" />
+    <file src="Dlls\Workspaces\Microsoft.CodeAnalysis.Workspaces.pdb*" target="lib\net46" />
+    <file src="Dlls\Workspaces\Microsoft.CodeAnalysis.Workspaces.dll" target="lib\netstandard1.3" />
+    <file src="Dlls\Workspaces\Microsoft.CodeAnalysis.Workspaces.xml" target="lib\netstandard1.3" />
+    <file src="Dlls\Workspaces\Microsoft.CodeAnalysis.Workspaces.pdb*" target="lib\netstandard1.3" />
+    <file src="$thirdPartyNoticesPath$" target="" />
+  </files>
+</package>
