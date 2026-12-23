@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<package xmlns="http://schemas.microsoft.com/packaging/2013/05/nuspec.xsd">
+  <metadata>
+    <id>Qtyi.Roslyn.InternalsVisibleFrom.Workspaces.VisualBasic</id>
+    <version>$version$</version>
+    <authors>Qtyi</authors>
+    <owners>qtyi</owners>
+    <requireLicenseAcceptance>true</requireLicenseAcceptance>
+    <license type="expression">MIT</license>
+    <projectUrl>https://github.com/qtyi/roslyn</projectUrl>
+    <description>Visual Basic Workspaces services (Microsoft.CodeAnalysis.VisualBasic.Workspaces.dll) for the Qtyi Roslyn fork 2.7.0, including VisualBasicOptionsSerializationService and the null GlobalImports fix. Unofficial fork based on Microsoft's Microsoft.CodeAnalysis.VisualBasic.Workspaces 2.7.0; not affiliated with Microsoft. Assembly names and namespaces are unchanged from Roslyn. More details at https://github.com/qtyi/roslyn/wiki/NuGet-Packages.</description>
+    <copyright>© Qtyi and Contributors</copyright>
+    <tags>qtyi roslyn internalsvisiblefrom internalsvisibleto friend-assembly codeanalysis compiler csharp visualbasic workspaces</tags>
+    <serviceable>true</serviceable>
+    <repository type="git" url="https://github.com/qtyi/roslyn" branch="$repositoryBranch$" commit="$repositoryCommit$" />
+    <dependencies>
+      <dependency id="Qtyi.Roslyn.InternalsVisibleFrom.VisualBasic" version="[$version$]" />
+      <dependency id="Qtyi.Roslyn.InternalsVisibleFrom.Workspaces" version="[$version$]" />
+    </dependencies>
+  </metadata>
+  <files>
+    <file src="Dlls\BasicWorkspace\Microsoft.CodeAnalysis.VisualBasic.Workspaces.dll" target="lib\netstandard1.3" />
+    <file src="Dlls\BasicWorkspace\Microsoft.CodeAnalysis.VisualBasic.Workspaces.xml" target="lib\netstandard1.3" />
+    <file src="Dlls\BasicWorkspace\Microsoft.CodeAnalysis.VisualBasic.Workspaces.pdb*" target="lib\netstandard1.3" />
+    <file src="$thirdPartyNoticesPath$" target="" />
+  </files>
+</package>

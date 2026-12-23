@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Qtyi Roslyn NuGet packaging metadata for the nuspec-based 2.x packaging layer.
+     Imported by src/NuGet/Qtyi/QtyiPack.csproj. Official build and packaging are unchanged. -->
+<Project>
+  <PropertyGroup>
+    <QtyiRepositoryType>git</QtyiRepositoryType>
+    <QtyiRepositoryUrl>https://github.com/qtyi/roslyn</QtyiRepositoryUrl>
+  </PropertyGroup>
+
+  <Target Name="_InitializeQtyiNuspecProperties"
+          BeforeTargets="GenerateNuspec"
+          Condition="'$(QtyiPackaging)' == 'true'">
+    <Error Condition="'$(QtyiPackageVersion)' == ''"
+           Text="QtyiPackaging requires QtyiPackageVersion (the branch version, e.g. 2.10.0)." />
+    <Error Condition="'$(QtyiRepositoryBranch)' == ''"
+           Text="QtyiPackaging requires QtyiRepositoryBranch (e.g. 2.10.0-internals-visible-from)." />
+    <Error Condition="'$(QtyiRepositoryCommit)' == ''"
+           Text="QtyiPackaging requires QtyiRepositoryCommit (the branch HEAD commit)." />
+
+    <PropertyGroup>
+      <_QtyiAdditionalFilesPath>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..\NuGetAdditionalFiles'))</_QtyiAdditionalFilesPath>
+      <_QtyiThirdPartyNoticesPath>$(_QtyiAdditionalFilesPath)\ThirdPartyNotices.rtf</_QtyiThirdPartyNoticesPath>
+
+      <NuspecProperties>version=$(QtyiPackageVersion)</NuspecProperties>
+      <NuspecProperties>$(NuspecProperties);repositoryType=$(QtyiRepositoryType)</NuspecProperties>
+      <NuspecProperties>$(NuspecProperties);repositoryUrl=$(QtyiRepositoryUrl)</NuspecProperties>
+      <NuspecProperties>$(NuspecProperties);repositoryBranch=$(QtyiRepositoryBranch)</NuspecProperties>
+      <NuspecProperties>$(NuspecProperties);repositoryCommit=$(QtyiRepositoryCommit)</NuspecProperties>
+      <NuspecProperties>$(NuspecProperties);additionalFilesPath=$(_QtyiAdditionalFilesPath)</NuspecProperties>
+      <NuspecProperties>$(NuspecProperties);thirdPartyNoticesPath=$(_QtyiThirdPartyNoticesPath)</NuspecProperties>
+
+      <!-- Third-party dependency versions from build/Targets/Packages.props. Qtyi
+           packages keep the same third-party dependency versions as the matching
+           official packages for this branch. -->
+      <NuspecProperties>$(NuspecProperties);MicrosoftCodeAnalysisAnalyzersVersion=$(MicrosoftCodeAnalysisAnalyzersVersion)</NuspecProperties>
+      <NuspecProperties>$(NuspecProperties);SQLitePCLRawbundle_greenVersion=$(SQLitePCLRawbundle_greenVersion)</NuspecProperties>
+      <NuspecProperties>$(NuspecProperties);SystemAppContextVersion=$(SystemAppContextVersion)</NuspecProperties>
+      <NuspecProperties>$(NuspecProperties);SystemCollectionsConcurrentVersion=$(SystemCollectionsConcurrentVersion)</NuspecProperties>
+      <NuspecProperties>$(NuspecProperties);SystemCollectionsImmutableVersion=$(SystemCollectionsImmutableVersion)</NuspecProperties>
+      <NuspecProperties>$(NuspecProperties);SystemCollectionsVersion=$(SystemCollectionsVersion)</NuspecProperties>
+      <NuspecProperties>$(NuspecProperties);SystemCompositionVersion=$(SystemCompositionVersion)</NuspecProperties>
+      <NuspecProperties>$(NuspecProperties);SystemConsoleVersion=$(SystemConsoleVersion)</NuspecProperties>
+      <NuspecProperties>$(NuspecProperties);SystemDiagnosticsContractsVersion=$(SystemDiagnosticsContractsVersion)</NuspecProperties>
+      <NuspecProperties>$(NuspecProperties);SystemDiagnosticsDebugVersion=$(SystemDiagnosticsDebugVersion)</NuspecProperties>
+      <NuspecProperties>$(NuspecProperties);SystemDiagnosticsFileVersionInfoVersion=$(SystemDiagnosticsFileVersionInfoVersion)</NuspecProperties>
+      <NuspecProperties>$(NuspecProperties);SystemDiagnosticsStackTraceVersion=$(SystemDiagnosticsStackTraceVersion)</NuspecProperties>
+      <NuspecProperties>$(NuspecProperties);SystemDiagnosticsToolsVersion=$(SystemDiagnosticsToolsVersion)</NuspecProperties>
+      <NuspecProperties>$(NuspecProperties);SystemDynamicRuntimeVersion=$(SystemDynamicRuntimeVersion)</NuspecProperties>
+      <NuspecProperties>$(NuspecProperties);SystemGlobalizationVersion=$(SystemGlobalizationVersion)</NuspecProperties>
+      <NuspecProperties>$(NuspecProperties);SystemIOCompressionVersion=$(SystemIOCompressionVersion)</NuspecProperties>
+      <NuspecProperties>$(NuspecProperties);SystemIOFileSystemPrimitivesVersion=$(SystemIOFileSystemPrimitivesVersion)</NuspecProperties>
+      <NuspecProperties>$(NuspecProperties);SystemIOFileSystemVersion=$(SystemIOFileSystemVersion)</NuspecProperties>
+      <NuspecProperties>$(NuspecProperties);SystemLinqExpressionsVersion=$(SystemLinqExpressionsVersion)</NuspecProperties>
+      <NuspecProperties>$(NuspecProperties);SystemLinqParallelVersion=$(SystemLinqParallelVersion)</NuspecProperties>
+      <NuspecProperties>$(NuspecProperties);SystemLinqVersion=$(SystemLinqVersion)</NuspecProperties>
+      <NuspecProperties>$(NuspecProperties);SystemObjectModelVersion=$(SystemObjectModelVersion)</NuspecProperties>
+      <NuspecProperties>$(NuspecProperties);SystemReflectionMetadataVersion=$(SystemReflectionMetadataVersion)</NuspecProperties>
+      <NuspecProperties>$(NuspecProperties);SystemReflectionVersion=$(SystemReflectionVersion)</NuspecProperties>
+      <NuspecProperties>$(NuspecProperties);SystemResourcesResourceManagerVersion=$(SystemResourcesResourceManagerVersion)</NuspecProperties>
+      <NuspecProperties>$(NuspecProperties);SystemRuntimeExtensionsVersion=$(SystemRuntimeExtensionsVersion)</NuspecProperties>
+      <NuspecProperties>$(NuspecProperties);SystemRuntimeInteropServicesVersion=$(SystemRuntimeInteropServicesVersion)</NuspecProperties>
+      <NuspecProperties>$(NuspecProperties);SystemRuntimeNumericsVersion=$(SystemRuntimeNumericsVersion)</NuspecProperties>
+      <NuspecProperties>$(NuspecProperties);SystemRuntimeVersion=$(SystemRuntimeVersion)</NuspecProperties>
+      <NuspecProperties>$(NuspecProperties);SystemSecurityCryptographyAlgorithmsVersion=$(SystemSecurityCryptographyAlgorithmsVersion)</NuspecProperties>
+      <NuspecProperties>$(NuspecProperties);SystemSecurityCryptographyEncodingVersion=$(SystemSecurityCryptographyEncodingVersion)</NuspecProperties>
+      <NuspecProperties>$(NuspecProperties);SystemSecurityCryptographyX509CertificatesVersion=$(SystemSecurityCryptographyX509CertificatesVersion)</NuspecProperties>
+      <NuspecProperties>$(NuspecProperties);SystemTextEncodingCodePagesVersion=$(SystemTextEncodingCodePagesVersion)</NuspecProperties>
+      <NuspecProperties>$(NuspecProperties);SystemTextEncodingExtensionsVersion=$(SystemTextEncodingExtensionsVersion)</NuspecProperties>
+      <NuspecProperties>$(NuspecProperties);SystemTextEncodingVersion=$(SystemTextEncodingVersion)</NuspecProperties>
+      <NuspecProperties>$(NuspecProperties);SystemTextRegularExpressionsVersion=$(SystemTextRegularExpressionsVersion)</NuspecProperties>
+      <NuspecProperties>$(NuspecProperties);SystemThreadingTasksExtensionsVersion=$(SystemThreadingTasksExtensionsVersion)</NuspecProperties>
+      <NuspecProperties>$(NuspecProperties);SystemThreadingTasksParallelVersion=$(SystemThreadingTasksParallelVersion)</NuspecProperties>
+      <NuspecProperties>$(NuspecProperties);SystemThreadingTasksVersion=$(SystemThreadingTasksVersion)</NuspecProperties>
+      <NuspecProperties>$(NuspecProperties);SystemThreadingThreadVersion=$(SystemThreadingThreadVersion)</NuspecProperties>
+      <NuspecProperties>$(NuspecProperties);SystemThreadingVersion=$(SystemThreadingVersion)</NuspecProperties>
+      <NuspecProperties>$(NuspecProperties);SystemValueTupleVersion=$(SystemValueTupleVersion)</NuspecProperties>
+      <NuspecProperties>$(NuspecProperties);SystemXmlReaderWriterVersion=$(SystemXmlReaderWriterVersion)</NuspecProperties>
+      <NuspecProperties>$(NuspecProperties);SystemXmlXDocumentVersion=$(SystemXmlXDocumentVersion)</NuspecProperties>
+      <NuspecProperties>$(NuspecProperties);SystemXmlXmlDocumentVersion=$(SystemXmlXmlDocumentVersion)</NuspecProperties>
+      <NuspecProperties>$(NuspecProperties);SystemXmlXPathXDocumentVersion=$(SystemXmlXPathXDocumentVersion)</NuspecProperties>
+    </PropertyGroup>
+  </Target>
+</Project>
