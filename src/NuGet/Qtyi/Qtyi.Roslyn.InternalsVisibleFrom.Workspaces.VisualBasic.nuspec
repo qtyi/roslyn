@@ -4,7 +4,7 @@
     <id>Qtyi.Roslyn.InternalsVisibleFrom.Workspaces.VisualBasic</id>
     <version>$version$</version>
     <authors>Qtyi</authors>
-    <owners>qtyi</owners>
+    <owners>Qtyi</owners>
     <requireLicenseAcceptance>true</requireLicenseAcceptance>
     <license type="expression">MIT</license>
     <projectUrl>https://github.com/qtyi/roslyn</projectUrl>
