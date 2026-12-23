@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Qtyi Roslyn NuGet package definition for Qtyi.Roslyn.InternalsVisibleFrom.VisualBasic.
+     Content mirrors the branch's official Microsoft.CodeAnalysis.VisualBasic package (same files, TFMs
+     and third-party dependencies); only the package identity, Qtyi package
+     dependencies and metadata are retargeted. Version/repository properties are
+     supplied by build/scripts/pack-qtyi.ps1. -->
+<package xmlns="http://schemas.microsoft.com/packaging/2013/05/nuspec.xsd">
+  <metadata>
+    <id>Qtyi.Roslyn.InternalsVisibleFrom.VisualBasic</id>
+    <version>$version$</version>
+    <authors>Qtyi</authors>
+    <owners>qtyi</owners>
+    <requireLicenseAcceptance>true</requireLicenseAcceptance>
+    <license type="expression">MIT</license>
+    <licenseUrl>https://licenses.nuget.org/MIT</licenseUrl>
+    <projectUrl>https://github.com/qtyi/roslyn</projectUrl>
+    <description>Visual Basic compiler assembly (Microsoft.CodeAnalysis.VisualBasic.dll) for the Qtyi Roslyn fork $version$, including /friendaccessto command-line, option and friend-access support. Unofficial fork based on Microsoft's Microsoft.CodeAnalysis.VisualBasic $version$; not affiliated with Microsoft. Assembly names and namespaces are unchanged from Roslyn. More details at https://github.com/qtyi/roslyn/wiki/NuGet-Packages.</description>
+    <copyright>© Qtyi and Contributors</copyright>
+    <tags>qtyi roslyn internalsvisiblefrom internalsvisibleto friend-assembly codeanalysis compiler csharp visualbasic workspaces</tags>
+    <serviceable>true</serviceable>
+    <repository type="git" url="https://github.com/qtyi/roslyn" branch="$repositoryBranch$" commit="$repositoryCommit$" />
+    <dependencies>
+      <dependency id="Qtyi.Roslyn.InternalsVisibleFrom.Common" version="[$version$]" />
+    </dependencies>
+  </metadata>
+  <files>
+    <file src="Dlls\BasicCodeAnalysis\Microsoft.CodeAnalysis.VisualBasic.dll" target="lib\netstandard1.3" />
+    <file src="Dlls\BasicCodeAnalysis\Microsoft.CodeAnalysis.VisualBasic.xml" target="lib\netstandard1.3" />
+    <file src="$additionalFilesPath$/ThirdPartyNotices.rtf" target="" />
+  </files>
+</package>
