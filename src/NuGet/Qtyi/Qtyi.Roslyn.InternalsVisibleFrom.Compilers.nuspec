@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Qtyi Roslyn NuGet package definition for Qtyi.Roslyn.InternalsVisibleFrom.Compilers.
+     Content mirrors the branch's official Microsoft.CodeAnalysis.Compilers package (same files, TFMs
+     and third-party dependencies); only the package identity, Qtyi package
+     dependencies and metadata are retargeted. Version/repository properties are
+     supplied by build/scripts/pack-qtyi.ps1. -->
+<package xmlns="http://schemas.microsoft.com/packaging/2013/05/nuspec.xsd">
+  <metadata>
+    <id>Qtyi.Roslyn.InternalsVisibleFrom.Compilers</id>
+    <version>$version$</version>
+    <authors>Qtyi</authors>
+    <owners>qtyi</owners>
+    <requireLicenseAcceptance>true</requireLicenseAcceptance>
+    <license type="expression">MIT</license>
+    <licenseUrl>https://licenses.nuget.org/MIT</licenseUrl>
+    <projectUrl>https://github.com/qtyi/roslyn</projectUrl>
+    <description>Metapackage referencing the Qtyi C# and Visual Basic compiler packages for Roslyn $version$. Provides InternalsVisibleFrom (/friendaccessto) support without Workspaces; contains no assemblies itself. Unofficial fork based on Microsoft's Microsoft.CodeAnalysis.Compilers $version$; not affiliated with Microsoft. Assembly names and namespaces are unchanged from Roslyn. More details at https://github.com/qtyi/roslyn/wiki/NuGet-Packages.</description>
+    <copyright>© Qtyi and Contributors</copyright>
+    <tags>qtyi roslyn internalsvisiblefrom internalsvisibleto friend-assembly codeanalysis compiler csharp visualbasic workspaces</tags>
+    <serviceable>true</serviceable>
+    <repository type="git" url="https://github.com/qtyi/roslyn" branch="$repositoryBranch$" commit="$repositoryCommit$" />
+    <dependencies>
+      <dependency id="Qtyi.Roslyn.InternalsVisibleFrom.CSharp" version="[$version$]" />
+      <dependency id="Qtyi.Roslyn.InternalsVisibleFrom.VisualBasic" version="[$version$]" />
+    </dependencies>
+  </metadata>
+  <files>
+    <file src="$additionalFilesPath$/ThirdPartyNotices.rtf" target="" />
+  </files>
+</package>
