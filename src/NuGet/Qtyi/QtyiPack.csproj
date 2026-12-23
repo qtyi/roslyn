@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Pack-only helper for the Qtyi Roslyn NuGet packages described by
+       src/NuGet/Qtyi/*.nuspec. 2.x official packages are packed from
+       src/NuGet/*.nuspec with src/NuGet/NuGetProjectPackUtil.csproj; the Qtyi
+       layer keeps its own helper so official packaging stays untouched.
+
+       Build with build/scripts/pack-qtyi.ps1 (or pass the same properties).
+       QtyiPack.csproj has no sources and no build output. -->
+  <PropertyGroup>
+    <TargetFramework>netstandard1.3</TargetFramework>
+    <OutputType>Library</OutputType>
+    <IncludeBuildOutput>false</IncludeBuildOutput>
+    <NuspecFile>$(QtyiNuspecFile)</NuspecFile>
+    <NuspecProperties />
+    <NuspecBasePath Condition="'$(NuspecBasePath)' == ''">$(RepoRoot)Binaries\$(Configuration)</NuspecBasePath>
+
+    <!-- This project is only a NuGet pack host. Keep repo analyzers, SourceLink,
+         XliffTasks and the legacy toolset check out of its restore/pack path. -->
+    <NonShipping>true</NonShipping>
+    <DotNetBuildFromSource>true</DotNetBuildFromSource>
+    <EnableSourceLink>false</EnableSourceLink>
+    <EnableSourceControlManagerQueries>false</EnableSourceControlManagerQueries>
+    <UseRoslynAnalyzers>false</UseRoslynAnalyzers>
+    <RoslynEnforceCodeStyle>false</RoslynEnforceCodeStyle>
+    <RunAnalyzersDuringBuild>false</RunAnalyzersDuringBuild>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+  </PropertyGroup>
+
+  <Import Project="..\..\..\build\Targets\QtyiPackaging.targets" />
+</Project>
